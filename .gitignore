@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+server/data/db.json
+*.log
+*.zip
+datasets/raw
+report
+Campus_to_Career_BTech_Report.pdf

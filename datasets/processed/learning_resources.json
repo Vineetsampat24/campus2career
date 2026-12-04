@@ -1,0 +1,254 @@
+[
+  {
+    "skillKey": "react",
+    "skillName": "React",
+    "priority": "Core Frontend",
+    "estimatedHours": 18,
+    "docsUrl": "https://react.dev/learn",
+    "topics": [
+      "Hooks & Custom Hooks",
+      "State & Context",
+      "Performance Memoization",
+      "Server Components"
+    ],
+    "projectIdea": "Build an interactive dashboard with optimistic UI updates and filtered data tables."
+  },
+  {
+    "skillKey": "typescript",
+    "skillName": "TypeScript",
+    "priority": "High Demand",
+    "estimatedHours": 14,
+    "docsUrl": "https://www.typescriptlang.org/docs/",
+    "topics": [
+      "Generics & Utility Types",
+      "Discriminated Unions",
+      "API Response Typing",
+      "Strict Mode"
+    ],
+    "projectIdea": "Migrate an existing React + Express API project to end-to-end shared TypeScript interfaces."
+  },
+  {
+    "skillKey": "node.js",
+    "skillName": "Node.js",
+    "priority": "Core Backend",
+    "estimatedHours": 16,
+    "docsUrl": "https://nodejs.org/en/docs",
+    "topics": [
+      "Event Loop & Async Streams",
+      "Middleware Patterns",
+      "File & Buffer Handling",
+      "Error Boundaries"
+    ],
+    "projectIdea": "Build a file-streaming upload service with rate limiting and structured logging."
+  },
+  {
+    "skillKey": "express",
+    "skillName": "Express",
+    "priority": "Core Backend",
+    "estimatedHours": 10,
+    "docsUrl": "https://expressjs.com/",
+    "topics": [
+      "Router Modularization",
+      "JWT Auth Middleware",
+      "Multer Uploads",
+      "Centralized Error Handling"
+    ],
+    "projectIdea": "Create a modular REST API with RBAC permissions, pagination, and input validation."
+  },
+  {
+    "skillKey": "mongodb",
+    "skillName": "MongoDB",
+    "priority": "Core Database",
+    "estimatedHours": 12,
+    "docsUrl": "https://www.mongodb.com/docs/",
+    "topics": [
+      "Mongoose Schemas & Indexes",
+      "Aggregation Pipelines",
+      "Atlas Search",
+      "Schema Design"
+    ],
+    "projectIdea": "Model relational vs embedded collections and add compound indexes for fast dashboard queries."
+  },
+  {
+    "skillKey": "postgresql",
+    "skillName": "PostgreSQL",
+    "priority": "Top Market DB",
+    "estimatedHours": 15,
+    "docsUrl": "https://www.postgresql.org/docs/",
+    "topics": [
+      "Joins & CTEs",
+      "B-Tree & GIN Indexes",
+      "Transactions & ACID",
+      "Query EXPLAIN"
+    ],
+    "projectIdea": "Design a normalized multi-tenant schema and benchmark indexed vs unindexed queries."
+  },
+  {
+    "skillKey": "docker",
+    "skillName": "Docker",
+    "priority": "Essential DevOps",
+    "estimatedHours": 10,
+    "docsUrl": "https://docs.docker.com/get-started/",
+    "topics": [
+      "Multi-stage Dockerfiles",
+      "Docker Compose",
+      "Container Networking",
+      "Image Size Optimization"
+    ],
+    "projectIdea": "Containerize your MERN frontend, Express API, and MongoDB using a single docker-compose.yml."
+  },
+  {
+    "skillKey": "kubernetes",
+    "skillName": "Kubernetes",
+    "priority": "Cloud Scale",
+    "estimatedHours": 20,
+    "docsUrl": "https://kubernetes.io/docs/home/",
+    "topics": [
+      "Pods, Deployments & Services",
+      "ConfigMaps & Secrets",
+      "Ingress",
+      "Autoscaling (HPA)"
+    ],
+    "projectIdea": "Deploy a 2-service Node/React app locally with Minikube or kind and configure rolling updates."
+  },
+  {
+    "skillKey": "amazon web services (aws)",
+    "skillName": "AWS",
+    "priority": "Cloud Standard",
+    "estimatedHours": 20,
+    "docsUrl": "https://docs.aws.amazon.com/",
+    "topics": [
+      "IAM Least Privilege",
+      "S3 Pre-signed URLs",
+      "EC2 & ECS",
+      "Serverless Lambda"
+    ],
+    "projectIdea": "Store resume PDFs securely in S3 with pre-signed URLs and deploy your API behind HTTPS."
+  },
+  {
+    "skillKey": "next.js",
+    "skillName": "Next.js",
+    "priority": "Modern Full-Stack",
+    "estimatedHours": 14,
+    "docsUrl": "https://nextjs.org/docs",
+    "topics": [
+      "App Router & SSR",
+      "Server Actions",
+      "Route Handlers",
+      "Metadata & SEO"
+    ],
+    "projectIdea": "Build an SSR-powered job board with dynamic metadata and edge-cached listings."
+  },
+  {
+    "skillKey": "tailwind css",
+    "skillName": "Tailwind CSS",
+    "priority": "UI Productivity",
+    "estimatedHours": 6,
+    "docsUrl": "https://tailwindcss.com/docs",
+    "topics": [
+      "Responsive Grid & Flex",
+      "Design Tokens",
+      "Dark Mode Architecture",
+      "Accessible States"
+    ],
+    "projectIdea": "Implement a reusable component kit (modals, badges, tables) with consistent spacing tokens."
+  },
+  {
+    "skillKey": "redis",
+    "skillName": "Redis",
+    "priority": "Performance",
+    "estimatedHours": 8,
+    "docsUrl": "https://redis.io/docs/",
+    "topics": [
+      "Cache-Aside Pattern",
+      "TTL Expiration",
+      "Rate Limiting",
+      "Pub/Sub Queues"
+    ],
+    "projectIdea": "Add Redis caching and sliding-window API rate limiting to your Express endpoints."
+  },
+  {
+    "skillKey": "graphql",
+    "skillName": "GraphQL",
+    "priority": "API Architecture",
+    "estimatedHours": 10,
+    "docsUrl": "https://graphql.org/learn/",
+    "topics": [
+      "Schemas & Resolvers",
+      "DataLoader N+1 Fix",
+      "Mutations",
+      "Client Caching"
+    ],
+    "projectIdea": "Expose a typed GraphQL endpoint alongside REST for nested portfolio/analytics queries."
+  },
+  {
+    "skillKey": "jest",
+    "skillName": "Jest & Testing",
+    "priority": "Code Quality",
+    "estimatedHours": 10,
+    "docsUrl": "https://jestjs.io/docs/getting-started",
+    "topics": [
+      "Unit & Integration Tests",
+      "Mocking Modules",
+      "Supertest API Suites",
+      "Coverage Targets"
+    ],
+    "projectIdea": "Write automated integration tests covering auth, file upload, and scoring endpoints."
+  },
+  {
+    "skillKey": "ci/cd",
+    "skillName": "CI/CD (GitHub Actions)",
+    "priority": "Engineering Workflow",
+    "estimatedHours": 6,
+    "docsUrl": "https://docs.github.com/en/actions",
+    "topics": [
+      "Automated Lint & Build",
+      "Test Pipelines",
+      "Environment Secrets",
+      "Docker Image Push"
+    ],
+    "projectIdea": "Add a `.github/workflows/ci.yml` that runs tests and Vite production builds on every push."
+  },
+  {
+    "skillKey": "python",
+    "skillName": "Python",
+    "priority": "AI & Data Standard",
+    "estimatedHours": 16,
+    "docsUrl": "https://docs.python.org/3/",
+    "topics": [
+      "AsyncIO & Type Hints",
+      "Virtual Environments",
+      "Data Parsing",
+      "FastAPI Services"
+    ],
+    "projectIdea": "Build a clean CLI data pipeline or FastAPI microservice for document text extraction."
+  },
+  {
+    "skillKey": "fastapi",
+    "skillName": "FastAPI",
+    "priority": "Python API",
+    "estimatedHours": 10,
+    "docsUrl": "https://fastapi.tiangolo.com/",
+    "topics": [
+      "Pydantic Validation",
+      "OpenAPI Docs",
+      "Async Endpoints",
+      "Dependency Injection"
+    ],
+    "projectIdea": "Create a typed Python AI microservice consumed by your Node/React frontend."
+  },
+  {
+    "skillKey": "langchain",
+    "skillName": "LangChain & RAG",
+    "priority": "AI Integration",
+    "estimatedHours": 14,
+    "docsUrl": "https://python.langchain.com/docs/introduction/",
+    "topics": [
+      "Embeddings & Chunking",
+      "Vector Retrieval",
+      "Structured Outputs",
+      "Evaluation"
+    ],
+    "projectIdea": "Build a grounded Q&A assistant over PDF documents with citation links."
+  }
+]
