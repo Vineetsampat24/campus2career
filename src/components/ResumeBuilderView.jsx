@@ -32,7 +32,7 @@ const EMPTY_DRAFT = {
   template: 'classic',
   personal: {
     fullName: '',
-    headline: 'Full Stack Developer',
+    headline: 'Software Engineer',
     email: '',
     phone: '',
     location: '',
@@ -42,55 +42,52 @@ const EMPTY_DRAFT = {
     showAvatar: true,
   },
   summary:
-    'Currently pursuing B.Tech and passionate about Full Stack Web Development. I enjoy building responsive web applications, experimenting with modern frameworks, and taking ideas from concept to deployment.',
+    'Detail-oriented Software Engineering graduate focused on building responsive web applications, reliable REST APIs, and maintainable cloud-backed services.',
   skillGroups: [
-    { category: 'Programming Languages', items: 'Python, C++, C' },
-    { category: 'Front End', items: 'HTML5, CSS, JavaScript, React.js' },
-    { category: 'Back End', items: 'Node.js, Express.js' },
-    { category: 'Frameworks', items: 'Tailwind CSS' },
-    { category: 'Databases', items: 'MySQL, MongoDB' },
-    { category: 'Operating Systems', items: 'Windows, Linux (Red Hat, Ubuntu)' },
-    { category: 'Developer Tools', items: 'VS Code, Google Colab, Git, GitHub' },
+    { category: 'Programming Languages', items: 'JavaScript, Python, Java, SQL' },
+    { category: 'Frontend', items: 'React.js, HTML5, CSS3, Tailwind CSS' },
+    { category: 'Backend & APIs', items: 'Node.js, Express.js, REST APIs' },
+    { category: 'Databases & Tools', items: 'MongoDB, PostgreSQL, Git, GitHub, Postman' },
   ],
   experience: [],
   projects: [
     {
-      name: 'Weather Forecasting',
-      date: 'November 2025',
-      tech: 'HTML5, CSS, Tailwind CSS, JavaScript',
+      name: 'TaskFlow Team Workspace',
+      date: 'January 2026',
+      tech: 'React.js, Node.js, MongoDB, Tailwind CSS',
       description:
-        'Visualized live weather data through clean, user-focused dashboards.\nConnected frontend to deliver fast, real-time weather updates using API.',
+        'Built a collaborative Kanban task tracker with filtered boards and role-based permissions.\nImproved API response performance using indexed MongoDB queries and server-side pagination.',
     },
     {
-      name: 'Currency Converter',
-      date: 'May 2025',
-      tech: 'HTML5, CSS, Tailwind CSS, JavaScript',
+      name: 'Smart Expense Ledger',
+      date: 'August 2025',
+      tech: 'Python, Flask, PostgreSQL, Chart.js',
       description:
-        'A modern Currency Converter built using HTML, CSS, JavaScript, and Tailwind CSS.\nFetches live exchange rates and converts currencies instantly with an intuitive responsive interface.',
+        'Engineered a personal budget manager that categorizes monthly transactions automatically.\nAdded interactive category breakdown charts and one-click CSV report exports.',
     },
   ],
   education: [
     {
-      institution: 'Your Engineering College',
-      year: 'September 2023 - June 2027',
-      degree: 'B.Tech in Computer Science (CGPA - 8.9/10)',
-      location: 'Mumbai, India',
+      institution: 'National Institute of Technology',
+      year: '2022 - 2026',
+      degree: 'B.Tech in Information Technology (CGPA - 8.4/10)',
+      location: 'Bengaluru, India',
     },
   ],
   certifications: [
     {
-      title: 'MERN Full Stack Development',
-      date: 'March 2026',
+      title: 'Cloud Practitioner Foundations',
+      date: 'October 2025',
       description:
-        'Completed MERN Full Stack training covering frontend, backend, databases, and deployment.',
+        'Completed hands-on cloud fundamentals training covering compute, storage, networking, and CI/CD.',
     },
   ],
   languages: [
-    { name: 'English', level: 'Proficient', score: 4 },
-    { name: 'Hindi', level: 'Native', score: 5 },
+    { name: 'English', level: 'Fluent', score: 5 },
+    { name: 'Hindi', level: 'Conversational', score: 4 },
   ],
   additionalInfo: [
-    { title: 'Interests & Activities', detail: 'Open-source contributions, Hackathons, Problem Solving' },
+    { title: 'Interests & Activities', detail: 'Hackathons, Open-Source Contributions, Technical Writing' },
   ],
 };
 
