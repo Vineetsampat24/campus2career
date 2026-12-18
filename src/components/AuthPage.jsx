@@ -104,8 +104,8 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#06060b] via-transparent to-[#06060b]/60" />
 
         {/* Animated Orbital Glows */}
-        <div className="absolute -top-32 left-1/4 w-[420px] h-[420px] rounded-full bg-indigo-500/20 blur-[110px] animate-pulse" />
-        <div className="absolute -bottom-32 right-1/4 w-[380px] h-[380px] rounded-full bg-amber-500/15 blur-[110px] animate-pulse" />
+        <div className="absolute -top-32 left-1/4 w-[420px] h-[420px] rounded-full bg-indigo-500/25 blur-[120px] animate-aurora" />
+        <div className="absolute -bottom-32 right-1/4 w-[380px] h-[380px] rounded-full bg-cyan-500/20 blur-[120px] animate-aurora-delayed" />
       </div>
 
       {/* Main Content Container */}
@@ -114,7 +114,7 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
         <div className="hidden lg:flex lg:col-span-7 flex-col justify-center space-y-8 pr-10">
           {/* Brand */}
           <div className="flex items-center space-x-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-500 via-violet-500 to-amber-400 p-[1px] shadow-lg shadow-indigo-500/30">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-400 via-indigo-500 to-violet-500 p-[1px] shadow-lg shadow-indigo-500/30">
               <div className="w-full h-full rounded-[15px] bg-[#0b0b12] flex items-center justify-center">
                 <FileSearch className="w-5 h-5 text-indigo-400" />
               </div>

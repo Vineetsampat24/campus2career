@@ -5,20 +5,18 @@ import {
   BookOpen,
   ClipboardCheck,
   Users,
-  Briefcase,
   ArrowRight,
-  Compass,
   Map as MapIcon,
   Code2,
 } from 'lucide-react';
 
-const SERVICES = [
+const CORE_SERVICES = [
   {
     id: 'roadmap',
     title: 'AI Career Roadmap',
     subtitle: 'Daily Guided Path',
     description:
-      'Pick your dream role, get a structured phased skill roadmap, and track daily study streaks and progress.',
+      'Pick your dream role, get a structured phased skill roadmap starting fresh at 0%, and track daily study streaks.',
     icon: MapIcon,
     color: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
   },
@@ -27,7 +25,7 @@ const SERVICES = [
     title: 'Resume Building',
     subtitle: 'Create & Export ATS Resumes',
     description:
-      'Step-by-step intuitive resume creation with modern templates, live preview, and instant PDF export.',
+      'Step-by-step resume creation with Classic & Modern templates, AI Target-Role summaries, global phone codes, and vector PDF export.',
     icon: FileText,
     color: 'text-violet-600 dark:text-violet-400 bg-violet-500/10 border-violet-500/20',
   },
@@ -36,7 +34,7 @@ const SERVICES = [
     title: 'Resume Checker (ATS)',
     subtitle: 'Real-Time Match Scoring',
     description:
-      'Analyze formatting consistency, relevant keywords, and match percentage against your target role.',
+      'Analyze skills, keywords, whitespace consistency, bullet quality, and tech-safe grammar against your target role.',
     icon: FileSearch,
     color: 'text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20',
   },
@@ -67,36 +65,21 @@ const SERVICES = [
     icon: Users,
     color: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
   },
-  {
-    id: 'jobs',
-    title: 'Job Recommendations',
-    subtitle: 'Personalized Role Matching',
-    description:
-      'Discover job roles matched to your resume skills, assessment results, and career interests.',
-    icon: Briefcase,
-    color: 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20',
-  },
-  {
-    id: 'roles',
-    title: 'Role Benchmarks',
-    subtitle: '150+ Career Profiles',
-    description:
-      'Browse essential skills, market adoption trends, and career fit across 150+ industry tech roles.',
-    icon: Compass,
-    color: 'text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20',
-  },
-  {
-    id: 'dsa',
-    title: 'DSA Practice Sheet',
-    subtitle: '150 Number-Wise Problems',
-    description:
-      'Master 150 curated LeetCode interview problems by pattern or problem number with direct YouTube solutions & notes.',
-    icon: Code2,
-    color: 'text-teal-600 dark:text-teal-400 bg-teal-500/10 border-teal-500/20',
-  },
 ];
 
+const FEATURED_DSA = {
+  id: 'dsa',
+  title: 'DSA Practice Sheet',
+  subtitle: '150 Number-Wise Problems',
+  description:
+    'Master 150 curated LeetCode interview problems organized by pattern and number with direct problem links, auto YouTube solution search, difficulty tracking & personal notes.',
+  icon: Code2,
+  color: 'text-teal-600 dark:text-teal-400 bg-teal-500/10 border-teal-500/20',
+};
+
 export default function ServicesView({ onOpenService }) {
+  const DsaIcon = FEATURED_DSA.icon;
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="text-center max-w-2xl mx-auto py-2">
@@ -107,12 +90,12 @@ export default function ServicesView({ onOpenService }) {
           Our Services
         </h1>
         <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-2">
-          Everything you need for resume creation, ATS screening, daily roadmaps, and skill mastery.
+          Everything you need for resume creation, ATS screening, daily roadmaps, DSA practice, and skill mastery.
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {SERVICES.map((item) => {
+        {CORE_SERVICES.map((item) => {
           const Icon = item.icon;
           return (
             <button
@@ -145,6 +128,37 @@ export default function ServicesView({ onOpenService }) {
             </button>
           );
         })}
+
+        {/* Balanced Full-Width Featured Card for DSA Practice Sheet */}
+        <button
+          type="button"
+          onClick={() => onOpenService(FEATURED_DSA.id)}
+          className="sm:col-span-2 lg:col-span-3 studio-card rounded-2xl p-6 text-left hover:border-teal-400 dark:hover:border-teal-500/45 hover:-translate-y-1 transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="flex items-start space-x-4">
+            <div
+              className={`w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0 ${FEATURED_DSA.color}`}
+            >
+              <DsaIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                {FEATURED_DSA.subtitle}
+              </p>
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white mt-0.5 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                {FEATURED_DSA.title}
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-3xl leading-relaxed">
+                {FEATURED_DSA.description}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-2 text-xs font-semibold text-teal-600 dark:text-teal-400 flex-shrink-0 sm:pl-4">
+            <span>Open DSA Sheet</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </div>
+        </button>
       </div>
     </div>
   );

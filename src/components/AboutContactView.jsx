@@ -22,8 +22,7 @@ export function AboutView({ userName, onNavigate }) {
   const firstName = (userName || 'there').split(' ')[0];
 
   const stats = [
-    { target: 157, suffix: '+', label: 'Career Role Benchmarks' },
-    { target: 1200, suffix: '+', label: 'Mapped Industry Skills' },
+    { target: 150, suffix: '', label: 'Curated DSA Sheet Problems' },
     { target: 65, suffix: '+', label: 'Questions Per Career Role' },
     { target: 440, suffix: '+', label: 'Aptitude, Grammar & Soft Qs' },
   ];
@@ -283,7 +282,7 @@ export function AboutView({ userName, onNavigate }) {
       )}
 
       {/* Animated Impact Metrics Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
         {stats.map((st, idx) => (
           <div
             key={st.label}

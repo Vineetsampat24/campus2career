@@ -7,7 +7,6 @@ import {
   Plus,
   X,
   ChevronRight,
-  Compass,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -87,27 +86,6 @@ export default function Sidebar({
           <span className="flex items-center space-x-2.5">
             <Sparkles className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
             <span>ATS Workspace</span>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveView('roles');
-            setMobileOpen(false);
-          }}
-          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
-            activeView === 'roles'
-              ? 'bg-indigo-50 dark:bg-zinc-800/90 text-indigo-700 dark:text-white font-semibold'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900'
-          }`}
-        >
-          <span className="flex items-center space-x-2.5">
-            <Compass className="w-4 h-4 text-sky-500 dark:text-sky-400" />
-            <span>Role Benchmarks</span>
-          </span>
-          <span className="px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-semibold">
-            157
           </span>
         </button>
 

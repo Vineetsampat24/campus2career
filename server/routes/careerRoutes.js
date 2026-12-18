@@ -121,6 +121,44 @@ router.get('/recommendations/jobs', protect, async (req, res) => {
 
     const { roles } = getKnowledgeBase();
     const latestScan = analyses[0] || null;
+
+    if (!latestScan) {
+      return res.json({
+        success: true,
+        basedOnScan: null,
+        needsScan: true,
+        assessmentCount: assessments.length,
+        jobs: [],
+      });
+    }
+
+    // Prefer the top matched roles computed directly during the latest ATS scan
+    const scanMatched = Array.isArray(latestScan.matchedRoles) ? latestScan.matchedRoles : [];
+    if (scanMatched.length > 0) {
+      const roleBySlug = new Map(roles.map((r) => [r.slug, r]));
+      const conciseJobs = scanMatched.slice(0, 4).map((m) => {
+        const full = roleBySlug.get(m.slug) || {};
+        return {
+          slug: m.slug,
+          title: m.title,
+          category: m.category || full.category || 'Technology',
+          description: full.description || '',
+          matchPct: Math.min(95, Math.max(25, m.matchPct || 50)),
+          estimated: true,
+          essentialSkills: (m.matchedSkills || full.essentialSkills || []).slice(0, 6),
+          missingSkills: (m.missingSkills || []).slice(0, 4),
+        };
+      });
+
+      return res.json({
+        success: true,
+        basedOnScan: latestScan.roleTitle,
+        needsScan: false,
+        assessmentCount: assessments.length,
+        jobs: conciseJobs,
+      });
+    }
+
     const userSkillsSet = new Set(
       [
         ...(latestScan?.skills?.matched || []),
@@ -128,50 +166,51 @@ router.get('/recommendations/jobs', protect, async (req, res) => {
       ].map((s) => s.toLowerCase())
     );
 
-    const targetRoleQuery = (req.user.targetRole || latestScan?.roleTitle || '').toLowerCase();
+    const scoredRoles = roles
+      .filter((r) => (r.essentialSkills || []).length >= 3 && !/all other/i.test(r.title || ''))
+      .map((role) => {
+        const essential = role.essentialSkills || [];
+        let matched = 0;
 
-    const scoredRoles = roles.slice(0, 60).map((role) => {
-      const essential = role.essentialSkills || [];
-      const optional = role.optionalSkills || [];
-      let matched = 0;
+        for (const s of essential) {
+          if (userSkillsSet.has(s.toLowerCase())) matched += 1;
+        }
 
-      for (const s of essential) {
-        if (userSkillsSet.has(s.toLowerCase())) matched += 1;
-      }
+        const matchPct =
+          essential.length > 0 && userSkillsSet.size > 0
+            ? Math.round((matched / essential.length) * 85)
+            : 0;
 
-      let matchPct =
-        essential.length > 0 && userSkillsSet.size > 0
-          ? Math.round((matched / essential.length) * 100)
-          : 0;
+        const missing = essential.filter((s) => !userSkillsSet.has(s.toLowerCase())).slice(0, 4);
 
-      if (targetRoleQuery && role.title.toLowerCase().includes(targetRoleQuery)) {
-        matchPct = Math.max(matchPct, 78);
-      } else if (userSkillsSet.size === 0) {
-        matchPct = role.soRespondentCount > 1000 ? 72 : 60;
-      }
+        return {
+          slug: role.slug,
+          title: role.title,
+          category: role.category,
+          description: role.description,
+          matchPct: Math.min(95, Math.max(25, matchPct)),
+          matchedCount: matched,
+          demandCount: role.soRespondentCount || 0,
+          estimated: true,
+          essentialSkills: essential.slice(0, 6),
+          missingSkills: missing,
+        };
+      })
+      .filter((r) => r.matchedCount > 0);
 
-      const missing = essential.filter((s) => !userSkillsSet.has(s.toLowerCase())).slice(0, 4);
-
-      return {
-        slug: role.slug,
-        title: role.title,
-        category: role.category,
-        description: role.description,
-        matchPct: Math.min(98, Math.max(25, matchPct)),
-        demandCount: role.soRespondentCount || 0,
-        essentialSkills: essential.slice(0, 8),
-        optionalSkills: optional.slice(0, 4),
-        missingSkills: missing,
-      };
-    });
-
-    scoredRoles.sort((a, b) => b.matchPct - a.matchPct || b.demandCount - a.demandCount);
+    scoredRoles.sort(
+      (a, b) =>
+        (b.matchedCount * 10 + b.matchPct) - (a.matchedCount * 10 + a.matchPct) ||
+        b.matchPct - a.matchPct ||
+        b.demandCount - a.demandCount
+    );
 
     res.json({
       success: true,
-      basedOnScan: latestScan ? latestScan.roleTitle : null,
+      basedOnScan: latestScan.roleTitle,
+      needsScan: false,
       assessmentCount: assessments.length,
-      jobs: scoredRoles.slice(0, 12),
+      jobs: scoredRoles.slice(0, 4),
     });
   } catch {
     res.status(500).json({ success: false, message: 'Failed to generate job recommendations.' });

@@ -6,15 +6,15 @@ import {
   Map as MapIcon,
   ClipboardCheck,
   FileText,
-  Compass,
   Briefcase,
+  Code2,
   Brain,
-  CheckCircle2,
   Flame,
   TrendingUp,
   LogIn,
   UserPlus,
   Layers,
+  ShieldCheck,
 } from 'lucide-react';
 import AnimatedCounter from './AnimatedCounter';
 import Footer from './Footer';
@@ -22,48 +22,59 @@ import Footer from './Footer';
 const SPOTLIGHT_SLIDES = [
   {
     id: 'checker',
-    tag: 'AI ATS Screener',
+    tag: '5-Pillar ATS Screener',
     headlineTop: 'Screen your resume.',
-    headlineAccent: 'See every gap.',
-    desc: 'Upload your resume against any role benchmark and uncover matched skills, missing competencies, and instant ATS scoring.',
+    headlineAccent: 'Fix every gap fast.',
+    accentClass: 'from-cyan-300 via-sky-400 to-indigo-400',
+    badgeClass: 'text-cyan-300 border-cyan-400/30 bg-cyan-500/10',
+    barClass: 'from-cyan-400 to-indigo-500',
+    desc: 'Analyze skills, keywords, layout spacing, bullet impact, and domain-safe grammar in seconds with PDF, DOCX, and Camera OCR.',
     cta: 'Try ATS Checker',
-    cardTitle: 'ATS Compatibility Score',
-    metric: '94%',
-    sub: 'Top Tier Candidate Match',
   },
   {
-    id: 'roadmap',
-    tag: 'Daily AI Roadmap',
-    headlineTop: 'Pick your goal.',
-    headlineAccent: 'Build daily streaks.',
-    desc: 'Choose from 157+ career paths, follow structured learning phases, check in daily, and watch your readiness grow.',
-    cta: 'Start Your Roadmap',
-    cardTitle: 'Full Stack Developer Path',
-    metric: '12 Days',
-    sub: 'Active Daily Streak • Phase 2',
+    id: 'dsa',
+    tag: '150 DSA Practice Sheet',
+    headlineTop: 'Master patterns.',
+    headlineAccent: 'Crack tech rounds.',
+    accentClass: 'from-emerald-300 via-teal-300 to-cyan-400',
+    badgeClass: 'text-emerald-300 border-emerald-400/30 bg-emerald-500/10',
+    barClass: 'from-emerald-400 to-teal-400',
+    desc: 'Practice 150 curated LeetCode problems organized number-wise across 18 patterns with instant LeetCode links and YouTube search.',
+    cta: 'Start DSA Practice',
   },
   {
     id: 'builder',
-    tag: 'Guided Resume Builder',
+    tag: 'Smart AI Resume Builder',
     headlineTop: 'Write with AI.',
-    headlineAccent: 'Export crisp PDF.',
-    desc: 'Generate tailored summaries and action-verb project bullets cleanly, preview Classic Serif layouts live, and download PDFs instantly.',
+    headlineAccent: 'Export vector PDF.',
+    accentClass: 'from-violet-300 via-fuchsia-400 to-pink-400',
+    badgeClass: 'text-fuchsia-300 border-fuchsia-400/30 bg-fuchsia-500/10',
+    barClass: 'from-violet-400 to-fuchsia-400',
+    desc: 'Generate fresh, non-repeating Target-Role summaries, edit global phone country codes, and export Classic or Modern vector PDFs.',
     cta: 'Build Your Resume',
-    cardTitle: 'Classic Serif PDF Ready',
-    metric: '1-Click',
-    sub: 'Clean Selectable Vector Export',
   },
   {
-    id: 'assessment',
-    tag: 'Role & Soft Assessments',
-    headlineTop: 'Practice smarter.',
-    headlineAccent: 'Ace the interview.',
-    desc: 'Train across 65+ technical questions per career role and 440+ Logical Reasoning, Grammar, Quantitative, and Behavioral scenarios.',
-    cta: 'Take Practice Test',
-    cardTitle: 'Interview Readiness Hub',
-    metric: '157 Roles',
-    sub: 'Tech + Aptitude + Workplace Pillars',
+    id: 'roadmap',
+    tag: 'Fresh 30-Day Roadmap',
+    headlineTop: 'Pick your goal.',
+    headlineAccent: 'Build daily streaks.',
+    accentClass: 'from-amber-300 via-orange-300 to-yellow-400',
+    badgeClass: 'text-amber-300 border-amber-400/30 bg-amber-500/10',
+    barClass: 'from-amber-400 to-orange-400',
+    desc: 'Follow structured four-phase skill plans starting cleanly at 0%, log daily check-ins, and unlock 3, 7, 15, and 30-day streak badges.',
+    cta: 'Start Your Roadmap',
   },
+];
+
+const MARQUEE_ITEMS = [
+  '5-Pillar ATS & Grammar Audit',
+  '150 Number-Wise DSA Problems',
+  'Smart AI Resume Builder',
+  'Classic & Modern Vector PDFs',
+  'Fresh 30-Day AI Career Roadmaps',
+  'Camera Resume OCR (Tesseract)',
+  'Post-ATS Job Recommendations',
+  '440+ Aptitude & Soft-Skill Tests',
 ];
 
 export default function LandingPage({ onOpenAuth }) {
@@ -73,7 +84,7 @@ export default function LandingPage({ onOpenAuth }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       setSlideIdx((prev) => (prev + 1) % SPOTLIGHT_SLIDES.length);
-    }, 4500);
+    }, 4600);
     return () => clearTimeout(timer);
   }, [slideIdx]);
 
@@ -83,7 +94,7 @@ export default function LandingPage({ onOpenAuth }) {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: -ny * 10, y: nx * 12 });
+    setTilt({ x: -ny * 12, y: nx * 14 });
   };
 
   const resetTilt = () => setTilt({ x: 0, y: 0 });
@@ -96,99 +107,96 @@ export default function LandingPage({ onOpenAuth }) {
   const features = [
     {
       icon: FileSearch,
-      title: 'ATS Resume Screener',
-      desc: 'Compare your resume against 157+ industry career benchmarks with instant skill-gap diagnostics.',
-      accent: 'text-amber-400 bg-amber-500/10 border-amber-400/25',
+      title: '5-Pillar ATS & Quality Checker',
+      desc: 'Audits skills, keywords, spacing, bullet verbs, and domain-whitelisted grammar via PDF, DOCX, or Camera OCR.',
+      accent: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/25',
+      glow: 'hover:border-cyan-400/50 hover:shadow-[0_20px_50px_-15px_rgba(34,211,238,0.28)]',
     },
     {
-      icon: MapIcon,
-      title: 'Daily AI Career Roadmap',
-      desc: 'Select your dream career, unlock step-by-step skill milestones, and check in daily to keep streaks alive.',
-      accent: 'text-indigo-400 bg-indigo-500/10 border-indigo-400/25',
+      icon: Code2,
+      title: '150-Problem DSA Practice Sheet',
+      desc: 'Number-wise curated LeetCode sheet across 18 core patterns with direct problem links, YouTube solutions & notes.',
+      accent: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/25',
+      glow: 'hover:border-emerald-400/50 hover:shadow-[0_20px_50px_-15px_rgba(16,185,129,0.28)]',
     },
     {
       icon: FileText,
-      title: 'AI Resume Builder & PDF',
-      desc: 'Craft structured academic serif resumes with AI summaries, bullet polishing, and one-click PDF downloads.',
-      accent: 'text-emerald-400 bg-emerald-500/10 border-emerald-400/25',
+      title: 'Smart AI Resume Builder',
+      desc: 'Switch between Classic ATS Serif and Modern templates with non-repeating Target-Role summaries & vector PDFs.',
+      accent: 'text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-400/25',
+      glow: 'hover:border-fuchsia-400/50 hover:shadow-[0_20px_50px_-15px_rgba(217,70,239,0.28)]',
+    },
+    {
+      icon: MapIcon,
+      title: 'Fresh 30-Day AI Roadmap',
+      desc: 'Structured 4-phase roadmaps starting fresh at 0% with daily check-in reflections and milestone streak badges.',
+      accent: 'text-amber-300 bg-amber-500/10 border-amber-400/25',
+      glow: 'hover:border-amber-400/50 hover:shadow-[0_20px_50px_-15px_rgba(251,191,36,0.26)]',
     },
     {
       icon: ClipboardCheck,
-      title: 'Role Technical Quizzes',
-      desc: 'Every single one of our 157 roles features 65+ tailored technical interview questions with explanations.',
-      accent: 'text-violet-400 bg-violet-500/10 border-violet-400/25',
-    },
-    {
-      icon: Brain,
-      title: 'Aptitude, Verbal & Soft Skills',
-      desc: '40+ questions per pillar across Logical Reasoning, Grammar, Quant, Leadership, Communication & more.',
-      accent: 'text-sky-400 bg-sky-500/10 border-sky-400/25',
+      title: 'Role & Soft-Skill Quizzes',
+      desc: 'Practice 65+ technical questions per track plus 440+ aptitude, verbal, reasoning, and workplace scenarios.',
+      accent: 'text-violet-300 bg-violet-500/10 border-violet-400/25',
+      glow: 'hover:border-violet-400/50 hover:shadow-[0_20px_50px_-15px_rgba(139,92,246,0.3)]',
     },
     {
       icon: Briefcase,
-      title: 'AI Mentor & Role Matching',
-      desc: 'Chat in real time for grounded career guidance and discover roles matched to your evolving skillset.',
-      accent: 'text-rose-400 bg-rose-500/10 border-rose-400/25',
+      title: 'Post-ATS Job Fit & AI Mentor',
+      desc: 'Receive focused role recommendations estimated from your ATS scan and chat with a grounded AI Career Mentor.',
+      accent: 'text-rose-300 bg-rose-500/10 border-rose-400/25',
+      glow: 'hover:border-rose-400/50 hover:shadow-[0_20px_50px_-15px_rgba(244,63,94,0.28)]',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#07070b] text-white flex flex-col selection:bg-amber-400/30 selection:text-amber-100">
-      {/* Floating Top Navigation Bar (Clean Pill & Action Style) */}
+    <div className="min-h-screen bg-[#05050a] text-white flex flex-col selection:bg-cyan-400/30 selection:text-cyan-100 overflow-x-hidden">
+      {/* Global Ambient Aurora Canvas */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full bg-indigo-600/20 blur-[140px] animate-aurora" />
+        <div className="absolute top-1/3 -right-28 w-[440px] h-[440px] rounded-full bg-cyan-500/15 blur-[140px] animate-aurora-delayed" />
+        <div className="absolute -bottom-32 left-1/3 w-[460px] h-[460px] rounded-full bg-fuchsia-600/15 blur-[150px] animate-aurora" />
+      </div>
+
+      {/* Floating Glass Top Navigation */}
       <header className="sticky top-0 z-40 px-4 sm:px-6 pt-3 pb-2">
-        <div className="max-w-7xl mx-auto h-14 px-4 sm:px-5 rounded-full bg-[#101018]/80 backdrop-blur-2xl border border-white/15 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.75)] flex items-center justify-between gap-4">
-          {/* Brand */}
+        <div className="max-w-7xl mx-auto h-14 px-4 sm:px-5 rounded-full bg-[#0d0d16]/75 backdrop-blur-2xl border border-white/15 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.85)] flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => scrollToSection('hero-stage')}
             className="flex items-center space-x-2.5 group text-left"
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 via-violet-500 to-amber-400 flex items-center justify-center shadow-md shadow-indigo-500/25 group-hover:scale-105 group-hover:rotate-3 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 via-fuchsia-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
               <FileSearch className="w-4 h-4 text-white" />
             </div>
-            <span className="text-[15px] font-extrabold tracking-tight brand-text-moving-hero">
+            <span className="text-[15px] font-extrabold tracking-tight brand-text-aurora">
               Campus2Career
             </span>
           </button>
 
-          {/* Center Nav Links */}
-          <nav className="hidden md:flex items-center space-x-6 text-xs font-medium text-zinc-300">
-            <button
-              type="button"
-              onClick={() => scrollToSection('hero-stage')}
-              className="hover:text-white transition-colors"
-            >
-              Overview
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('editorial-intro')}
-              className="hover:text-white transition-colors"
-            >
-              About
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('features-grid')}
-              className="hover:text-white transition-colors"
-            >
-              Features
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('how-it-works')}
-              className="hover:text-white transition-colors"
-            >
-              How It Works
-            </button>
+          <nav className="hidden md:flex items-center space-x-7 text-xs font-semibold text-zinc-300">
+            {[
+              ['hero-stage', 'Overview'],
+              ['editorial-intro', 'About'],
+              ['features-grid', 'Features'],
+              ['how-it-works', 'How It Works'],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => scrollToSection(id)}
+                className="relative py-1 hover:text-white transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-0 after:bg-gradient-to-r after:from-cyan-400 after:to-fuchsia-400 hover:after:w-full after:transition-all after:duration-300"
+              >
+                {label}
+              </button>
+            ))}
           </nav>
 
-          {/* Right Auth Actions: Login + Sign Up */}
           <div className="flex items-center space-x-2">
             <button
               type="button"
               onClick={() => onOpenAuth('login')}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-200 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 transition-all"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-200 hover:text-white bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 transition-all"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Log in</span>
@@ -197,23 +205,24 @@ export default function LandingPage({ onOpenAuth }) {
             <button
               type="button"
               onClick={() => onOpenAuth('signup')}
-              className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-zinc-950 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 shadow-lg shadow-amber-500/25 transition-all hover:scale-[1.03]"
+              className="relative overflow-hidden inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-lg shadow-indigo-500/30 transition-all hover:scale-[1.04]"
             >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>Sign up</span>
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer pointer-events-none" />
+              <UserPlus className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">Get Started Free</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* SECTION 1: Full-Bleed Continuous 3D Motion Hero Banner (sloosh.ai inspired) */}
-      <section id="hero-stage" className="px-4 sm:px-6 pt-3 pb-10">
+      {/* SECTION 1: Luminous Aurora + 3D Rotating Cube Hero Stage */}
+      <section id="hero-stage" className="relative z-10 px-4 sm:px-6 pt-3 pb-8">
         <div
           onMouseMove={handleHeroMouseMove}
           onMouseLeave={resetTilt}
-          className="max-w-7xl mx-auto relative overflow-hidden rounded-[28px] border border-white/15 bg-[#0c0c14] shadow-[0_30px_90px_-20px_rgba(79,70,229,0.35)] min-h-[560px] lg:min-h-[600px] flex flex-col justify-between p-7 sm:p-12 lg:p-14"
+          className="max-w-7xl mx-auto relative overflow-hidden rounded-[30px] border border-white/15 bg-gradient-to-br from-[#0b0b16] via-[#090913] to-[#070b14] shadow-[0_35px_100px_-25px_rgba(79,70,229,0.45)] min-h-[570px] lg:min-h-[615px] flex flex-col justify-between p-7 sm:p-12 lg:p-14"
         >
-          {/* Animated 3D Studio Backdrop Image */}
+          {/* Animated Backdrop & Luminous Mesh */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <img
               src="/images/landing-3d-hero.jpg"
@@ -221,26 +230,31 @@ export default function LandingPage({ onOpenAuth }) {
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="w-full h-full object-cover opacity-55 animate-ken-burns"
+              className="w-full h-full object-cover opacity-40 animate-ken-burns"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#07070d] via-[#0a0a14]/85 to-[#07070d]/55" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07070d] via-transparent to-[#07070d]/40" />
-            <div className="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-indigo-500/25 blur-[120px] animate-pulse" />
-            <div className="absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-amber-500/20 blur-[120px] animate-pulse" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#06060e] via-[#090918]/85 to-[#060b16]/60" />
+            <div className="absolute inset-0 bg-dot-grid opacity-35" />
+            <div className="absolute -top-28 right-1/4 w-[420px] h-[420px] rounded-full bg-violet-600/25 blur-[130px] animate-aurora" />
+            <div className="absolute -bottom-28 left-1/4 w-[380px] h-[380px] rounded-full bg-cyan-500/20 blur-[130px] animate-aurora-delayed" />
           </div>
 
-          {/* Main Grid: Copy Left + Interactive 3D Floating Cards Right */}
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center my-auto py-4">
-            {/* Left Copy Column */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-xs font-semibold text-amber-300">
+            {/* Left Copy Column with Smooth Transition Per Spotlight Slide */}
+            <div key={currentSlide.id} className="lg:col-span-6 space-y-6 animate-fade-up">
+              <div
+                className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold ${currentSlide.badgeClass}`}
+              >
                 <Sparkles className="w-3.5 h-3.5 animate-pulse" />
                 <span>{currentSlide.tag}</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-black tracking-tight leading-[1.04]">
                 <span className="text-white block">{currentSlide.headlineTop}</span>
-                <span className="text-amber-400 block mt-1">{currentSlide.headlineAccent}</span>
+                <span
+                  className={`bg-gradient-to-r ${currentSlide.accentClass} bg-clip-text text-transparent block mt-1`}
+                >
+                  {currentSlide.headlineAccent}
+                </span>
               </h1>
 
               <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-lg">
@@ -251,37 +265,53 @@ export default function LandingPage({ onOpenAuth }) {
                 <button
                   type="button"
                   onClick={() => onOpenAuth('signup')}
-                  className="relative overflow-hidden inline-flex items-center space-x-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-zinc-950 text-xs sm:text-sm font-extrabold shadow-xl shadow-amber-500/25 transition-all hover:scale-[1.03] group"
+                  className="relative overflow-hidden inline-flex items-center space-x-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 via-indigo-500 to-violet-600 hover:from-cyan-300 hover:to-violet-500 text-white text-xs sm:text-sm font-extrabold shadow-xl shadow-indigo-500/35 transition-all hover:scale-[1.04] group"
                 >
                   <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer pointer-events-none" />
-                  <span>{currentSlide.cta}</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <span className="relative z-10">{currentSlide.cta}</span>
+                  <ArrowRight className="w-4 h-4 relative z-10 group-hover:translate-x-1 transition-transform" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onOpenAuth('login')}
-                  className="inline-flex items-center space-x-2 px-5 py-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white text-xs sm:text-sm font-semibold backdrop-blur-md transition-all"
+                  className="inline-flex items-center space-x-2 px-5 py-3.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.15] border border-white/15 hover:border-cyan-400/40 text-white text-xs sm:text-sm font-semibold backdrop-blur-md transition-all"
                 >
                   <span>Already have an account? Log in</span>
                 </button>
               </div>
+
+              <div className="flex flex-wrap items-center gap-5 pt-2 text-[11px] text-zinc-400">
+                <span className="inline-flex items-center space-x-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>100% Free for Students</span>
+                </span>
+                <span className="inline-flex items-center space-x-1.5">
+                  <Brain className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Deterministic ATS + Smart AI</span>
+                </span>
+                <span className="inline-flex items-center space-x-1.5">
+                  <Code2 className="w-3.5 h-3.5 text-fuchsia-400" />
+                  <span>150 Curated DSA Questions</span>
+                </span>
+              </div>
             </div>
 
-            {/* Right Interactive 3D Rotating Glass Showcase Cube */}
+            {/* Right Interactive 3D Cube + Orbital Neon Rings */}
             <div className="lg:col-span-6 flex flex-col items-center justify-center py-6">
               <div
-                style={{ perspective: '1100px' }}
+                style={{ perspective: '1150px' }}
                 className="relative w-[290px] h-[290px] scale-90 sm:scale-100 flex items-center justify-center"
               >
-                {/* Ambient Orbit Glow Ring */}
-                <div className="absolute -inset-12 rounded-full bg-gradient-to-tr from-indigo-500/20 via-violet-500/15 to-amber-500/20 blur-2xl pointer-events-none animate-pulse" />
+                {/* Orbital Dashed Rings */}
+                <div className="absolute -inset-10 rounded-full border border-dashed border-cyan-400/25 animate-ring-slow pointer-events-none" />
+                <div className="absolute -inset-16 rounded-full border border-fuchsia-400/15 animate-ring-reverse pointer-events-none" />
+                <div className="absolute -inset-12 rounded-full bg-gradient-to-tr from-cyan-500/20 via-indigo-500/20 to-fuchsia-500/20 blur-2xl pointer-events-none animate-pulse" />
 
-                {/* 3D Rotating Cube (290px size -> translateZ = 145px) */}
                 <div
                   style={{
-                    transform: `rotateX(${tilt.x * 0.6}deg) rotateY(${tilt.y * 0.8}deg)`,
-                    transition: 'transform 220ms ease-out',
+                    transform: `rotateX(${tilt.x * 0.7}deg) rotateY(${tilt.y * 0.9}deg)`,
+                    transition: 'transform 200ms ease-out',
                   }}
                   className="preserve-3d w-full h-full relative"
                 >
@@ -290,11 +320,11 @@ export default function LandingPage({ onOpenAuth }) {
                     <div
                       style={{ transform: 'rotateY(0deg) translateZ(145px)' }}
                       onClick={() => onOpenAuth('signup')}
-                      className="cube-face cursor-pointer rounded-2xl bg-gradient-to-br from-[#151526]/95 via-[#10101c]/95 to-[#0b0b14]/95 border border-indigo-400/40 p-5 flex flex-col justify-between shadow-[inset_0_0_30px_rgba(99,102,241,0.18)]"
+                      className="cube-face cursor-pointer rounded-2xl bg-gradient-to-br from-[#13182e]/95 via-[#0e1222]/95 to-[#090b14]/95 border border-cyan-400/45 p-5 flex flex-col justify-between shadow-[inset_0_0_32px_rgba(34,211,238,0.2)]"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
-                          ATS Screener
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">
+                          5-Pillar ATS
                         </span>
                         <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-extrabold">
                           94% Match
@@ -305,52 +335,52 @@ export default function LandingPage({ onOpenAuth }) {
                           Instant Resume Diagnostics
                         </h3>
                         <p className="text-[11px] text-zinc-300 leading-relaxed">
-                          See matched skills, missing keywords &amp; live ATS parseability score.
+                          See matched skills, layout spacing, bullet impact &amp; tech-safe grammar checks.
                         </p>
                         <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
-                          <div className="h-full w-[94%] bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full" />
+                          <div className="h-full w-[94%] bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full" />
                         </div>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-indigo-300 font-semibold pt-2 border-t border-white/10">
-                        <span>162+ Role Benchmarks</span>
+                      <div className="flex items-center justify-between text-[11px] text-cyan-300 font-semibold pt-2 border-t border-white/10">
+                        <span>PDF • DOCX • Camera OCR</span>
                         <TrendingUp className="w-4 h-4 text-emerald-400" />
                       </div>
                     </div>
 
-                    {/* RIGHT FACE: Daily AI Roadmap */}
+                    {/* RIGHT FACE: DSA 150 + Daily Roadmap */}
                     <div
                       style={{ transform: 'rotateY(90deg) translateZ(145px)' }}
                       onClick={() => onOpenAuth('signup')}
-                      className="cube-face cursor-pointer rounded-2xl bg-gradient-to-br from-[#1b152a]/95 via-[#12101f]/95 to-[#0b0b14]/95 border border-amber-400/40 p-5 flex flex-col justify-between shadow-[inset_0_0_30px_rgba(245,158,11,0.18)]"
+                      className="cube-face cursor-pointer rounded-2xl bg-gradient-to-br from-[#132622]/95 via-[#0e1b18]/95 to-[#080f0e]/95 border border-emerald-400/45 p-5 flex flex-col justify-between shadow-[inset_0_0_32px_rgba(16,185,129,0.2)]"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
-                          AI Career Roadmap
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+                          DSA Sheet 150
                         </span>
-                        <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-300 text-[11px] font-extrabold">
-                          <Flame className="w-3 h-3" />
-                          <span>15d Streak</span>
+                        <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-extrabold">
+                          <Code2 className="w-3 h-3" />
+                          <span>18 Patterns</span>
                         </span>
                       </div>
                       <div className="space-y-2.5">
                         <h3 className="text-lg font-extrabold text-white leading-tight">
-                          Daily Learning &amp; Badges
+                          Number-Wise DSA &amp; Streaks
                         </h3>
                         <p className="text-[11px] text-zinc-300 leading-relaxed">
-                          Unlock 7-day, 15-day &amp; 30-day milestone badges as you grow.
+                          Direct LeetCode problems, auto YouTube solution search &amp; 30-day learning badges.
                         </p>
                         <div className="grid grid-cols-7 gap-1 pt-1">
                           {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                             <span
                               key={d}
-                              className="h-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300"
+                              className="h-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-300"
                             />
                           ))}
                         </div>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-amber-300 font-semibold pt-2 border-t border-white/10">
-                        <span>MERN • Python • PHP • Java</span>
-                        <MapIcon className="w-4 h-4 text-amber-400" />
+                      <div className="flex items-center justify-between text-[11px] text-emerald-300 font-semibold pt-2 border-t border-white/10">
+                        <span>Easy 28 • Med 101 • Hard 21</span>
+                        <MapIcon className="w-4 h-4 text-emerald-400" />
                       </div>
                     </div>
 
@@ -358,13 +388,13 @@ export default function LandingPage({ onOpenAuth }) {
                     <div
                       style={{ transform: 'rotateY(180deg) translateZ(145px)' }}
                       onClick={() => onOpenAuth('signup')}
-                      className="cube-face cursor-pointer rounded-2xl bg-gradient-to-br from-[#101c26]/95 via-[#0e141e]/95 to-[#090d14]/95 border border-sky-400/40 p-5 flex flex-col justify-between shadow-[inset_0_0_30px_rgba(56,189,248,0.18)]"
+                      className="cube-face cursor-pointer rounded-2xl bg-gradient-to-br from-[#23142e]/95 via-[#180e22]/95 to-[#0c0812]/95 border border-fuchsia-400/45 p-5 flex flex-col justify-between shadow-[inset_0_0_32px_rgba(217,70,239,0.2)]"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-sky-300">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-fuchsia-300">
                           AI Resume Builder
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[11px] font-extrabold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/35 text-fuchsia-300 text-[11px] font-extrabold">
                           1-Click PDF
                         </span>
                       </div>
@@ -373,12 +403,12 @@ export default function LandingPage({ onOpenAuth }) {
                           Classic Serif &amp; Modern Pro
                         </h3>
                         <p className="text-[11px] text-zinc-300 leading-relaxed">
-                          Generate crisp summaries with AI, customize layout &amp; download vector PDFs.
+                          Generate non-repeating Target-Role summaries with AI &amp; download vector PDFs.
                         </p>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-sky-300 font-semibold pt-2 border-t border-white/10">
-                        <span>Camera OCR &amp; Auto-Crop</span>
-                        <FileText className="w-4 h-4 text-sky-400" />
+                      <div className="flex items-center justify-between text-[11px] text-fuchsia-300 font-semibold pt-2 border-t border-white/10">
+                        <span>All World Phone Codes</span>
+                        <FileText className="w-4 h-4 text-fuchsia-400" />
                       </div>
                     </div>
 
@@ -386,14 +416,14 @@ export default function LandingPage({ onOpenAuth }) {
                     <div
                       style={{ transform: 'rotateY(-90deg) translateZ(145px)' }}
                       onClick={() => onOpenAuth('signup')}
-                      className="cube-face cursor-pointer rounded-2xl bg-gradient-to-br from-[#13201b]/95 via-[#0f1715]/95 to-[#090e0d]/95 border border-emerald-400/40 p-5 flex flex-col justify-between shadow-[inset_0_0_30px_rgba(16,185,129,0.18)]"
+                      className="cube-face cursor-pointer rounded-2xl bg-gradient-to-br from-[#241b12]/95 via-[#19130c]/95 to-[#0d0a08]/95 border border-amber-400/45 p-5 flex flex-col justify-between shadow-[inset_0_0_32px_rgba(251,191,36,0.2)]"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
                           Readiness Exams
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-extrabold">
-                          65+ Qs / Role
+                        <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-300 text-[11px] font-extrabold">
+                          440+ Questions
                         </span>
                       </div>
                       <div className="space-y-2.5">
@@ -401,22 +431,22 @@ export default function LandingPage({ onOpenAuth }) {
                           Tech, Aptitude &amp; Verbal
                         </h3>
                         <p className="text-[11px] text-zinc-300 leading-relaxed">
-                          Practice role-specific quizzes plus 440+ Reasoning, Grammar &amp; HR questions.
+                          Practice role-specific quizzes plus Logical Reasoning, Grammar &amp; HR rounds.
                         </p>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-emerald-300 font-semibold pt-2 border-t border-white/10">
-                        <span>Free Practice &amp; Certificates</span>
-                        <ClipboardCheck className="w-4 h-4 text-emerald-400" />
+                      <div className="flex items-center justify-between text-[11px] text-amber-300 font-semibold pt-2 border-t border-white/10">
+                        <span>Instant Score Reports</span>
+                        <ClipboardCheck className="w-4 h-4 text-amber-400" />
                       </div>
                     </div>
 
-                    {/* TOP FACE: Brand Cap */}
+                    {/* TOP FACE */}
                     <div
                       style={{ transform: 'rotateX(90deg) translateZ(145px)' }}
                       className="cube-face rounded-2xl bg-gradient-to-br from-indigo-950/95 via-[#181434]/95 to-[#0c0c18]/95 border border-indigo-400/35 flex flex-col items-center justify-center text-center p-6"
                     >
-                      <Sparkles className="w-8 h-8 text-amber-400 mb-2 animate-pulse" />
-                      <span className="text-base font-extrabold brand-text-moving-hero">
+                      <Sparkles className="w-8 h-8 text-cyan-400 mb-2 animate-pulse" />
+                      <span className="text-base font-extrabold brand-text-aurora">
                         Campus2Career
                       </span>
                       <span className="text-[10px] text-zinc-400 tracking-widest uppercase mt-1">
@@ -424,7 +454,7 @@ export default function LandingPage({ onOpenAuth }) {
                       </span>
                     </div>
 
-                    {/* BOTTOM FACE: AI Career Mentor & Job Fit */}
+                    {/* BOTTOM FACE */}
                     <div
                       style={{ transform: 'rotateX(-90deg) translateZ(145px)' }}
                       onClick={() => onOpenAuth('signup')}
@@ -443,11 +473,11 @@ export default function LandingPage({ onOpenAuth }) {
                           Job Role Fit &amp; Guidance
                         </h3>
                         <p className="text-[11px] text-zinc-300 leading-relaxed">
-                          Ask grounded career questions and discover top-fit job roles for your skills.
+                          Ask grounded career questions and inspect post-ATS job fit suggestions.
                         </p>
                       </div>
                       <div className="flex items-center justify-between text-[11px] text-rose-300 font-semibold pt-2 border-t border-white/10">
-                        <span>MERN • Python • PHP • Java</span>
+                        <span>MERN • Python • Java • Cloud</span>
                         <Briefcase className="w-4 h-4 text-rose-400" />
                       </div>
                     </div>
@@ -455,15 +485,14 @@ export default function LandingPage({ onOpenAuth }) {
                 </div>
               </div>
 
-              {/* Ground Shadow & Interaction Hint */}
-              <div className="w-56 h-4 mt-8 rounded-full bg-indigo-500/25 blur-xl pointer-events-none" />
+              <div className="w-60 h-4 mt-8 rounded-full bg-cyan-500/25 blur-xl pointer-events-none" />
               <p className="text-[10px] font-medium tracking-wider uppercase text-zinc-400 mt-1">
                 Hover cube to pause • Click any face to start
               </p>
             </div>
           </div>
 
-          {/* Bottom Spotlight Progress Switcher */}
+          {/* Bottom Spotlight Switcher with Animated Color Progress */}
           <div className="relative z-10 pt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5">
             {SPOTLIGHT_SLIDES.map((s, idx) => {
               const active = idx === slideIdx;
@@ -474,17 +503,17 @@ export default function LandingPage({ onOpenAuth }) {
                   onClick={() => setSlideIdx(idx)}
                   className="text-left group focus:outline-none"
                 >
-                  <div className="h-[2px] w-full bg-white/15 rounded-full overflow-hidden mb-2.5">
+                  <div className="h-[3px] w-full bg-white/10 rounded-full overflow-hidden mb-2.5">
                     <div
                       key={active ? `active-${slideIdx}` : `idle-${s.id}`}
-                      className={`h-full rounded-full bg-amber-400 ${
+                      className={`h-full rounded-full bg-gradient-to-r ${s.barClass} ${
                         active ? 'animate-spotlight-progress' : 'w-0'
                       }`}
                     />
                   </div>
                   <span
                     className={`text-[11px] font-semibold tracking-wide transition-colors ${
-                      active ? 'text-amber-400' : 'text-zinc-500 group-hover:text-zinc-300'
+                      active ? 'text-white' : 'text-zinc-500 group-hover:text-zinc-300'
                     }`}
                   >
                     {s.tag}
@@ -496,80 +525,97 @@ export default function LandingPage({ onOpenAuth }) {
         </div>
       </section>
 
-      {/* SECTION 2: Warm Editorial Intro (allhome.in inspired typography contrast!) */}
+      {/* Infinite Smooth Scrolling Capabilities Ribbon */}
+      <div className="relative z-10 py-3 border-y border-white/10 bg-white/[0.02] backdrop-blur-sm overflow-hidden">
+        <div className="animate-marquee items-center space-x-8 text-xs font-semibold text-zinc-300">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
+            <span key={`${item}-${i}`} className="inline-flex items-center space-x-3 whitespace-nowrap">
+              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+              <span>{item}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* SECTION 2: Cohesive Dark Glass Editorial Showcase (Seamless Color Flow) */}
       <section
         id="editorial-intro"
-        className="bg-[#faf7f2] text-zinc-900 py-20 sm:py-28 px-4 sm:px-6 border-b border-zinc-200"
+        className="relative z-10 py-14 sm:py-20 px-4 sm:px-6"
       >
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7">
-            <h2
-              style={{ fontFamily: 'Georgia, Cambria, "Times New Roman", serif' }}
-              className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-[1.12] text-zinc-900"
-            >
-              Your complete career{' '}
-              <span className="italic text-amber-700 block sm:inline">
-                guidance, ATS &amp; skill mastery powerhouse.
-              </span>
-            </h2>
-          </div>
+        <div className="max-w-7xl mx-auto relative overflow-hidden rounded-[28px] border border-white/15 bg-gradient-to-br from-[#0e1226]/95 via-[#0b0e1d]/95 to-[#070a14]/95 shadow-[0_30px_90px_-20px_rgba(56,189,248,0.2)] p-8 sm:p-12 lg:p-14">
+          <div className="h-[2px] w-full absolute top-0 left-0 bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" />
+          <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-indigo-500/15 blur-[95px] pointer-events-none" />
+          <div className="absolute -left-24 -bottom-24 w-72 h-72 rounded-full bg-cyan-500/15 blur-[95px] pointer-events-none" />
 
-          <div className="lg:col-span-5 space-y-5">
-            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700">
-              ONE UNIFIED WORKSPACE
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7">
+              <h2
+                style={{ fontFamily: 'Georgia, Cambria, "Times New Roman", serif' }}
+                className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-[1.12] text-white"
+              >
+                Your complete career{' '}
+                <span className="italic bg-gradient-to-r from-cyan-300 via-indigo-300 to-violet-300 bg-clip-text text-transparent block sm:inline">
+                  ATS, DSA &amp; placement powerhouse.
+                </span>
+              </h2>
             </div>
-            <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-              <strong className="text-zinc-900">Campus2Career</strong> helps students, graduates, and working professionals replace guesswork with structure—combining honest resume diagnostics, AI-assisted writing, daily skill roadmaps, and real interview prep in one place.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => onOpenAuth('signup')}
-                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-all"
-              >
-                <span>Create Free Account</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenAuth('login')}
-                className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-full border border-zinc-300 hover:border-zinc-900 text-zinc-800 text-xs font-semibold transition-all"
-              >
-                <span>Sign In</span>
-              </button>
+
+            <div className="lg:col-span-5 space-y-5">
+              <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-300">
+                <Layers className="w-3.5 h-3.5" />
+                <span>ONE UNIFIED WORKSPACE</span>
+              </div>
+              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
+                <strong className="text-white">Campus2Career</strong> helps students, graduates, and job seekers replace guesswork with structure—uniting accurate resume diagnostics, AI-assisted PDF authoring, fresh daily skill roadmaps, and 150 curated DSA questions in one calm workspace.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('signup')}
+                  className="relative overflow-hidden inline-flex items-center space-x-2 px-6 py-3 rounded-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-violet-600 hover:from-cyan-300 hover:to-violet-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/30 transition-all hover:scale-[1.03]"
+                >
+                  <span className="relative z-10">Create Free Account</span>
+                  <ArrowRight className="w-3.5 h-3.5 relative z-10" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="inline-flex items-center space-x-1.5 px-6 py-3 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/20 hover:border-cyan-400/50 text-white text-xs font-semibold backdrop-blur-md transition-all"
+                >
+                  <span>Sign In</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 4: Animated Impact Stats + 3D Hover Feature Bento */}
-      <section id="features-grid" className="py-20 px-4 sm:px-6 bg-[#07070b]">
+      {/* SECTION 3: Animated Impact Stats + Glowing Bento Feature Grid */}
+      <section id="features-grid" className="relative z-10 py-16 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto space-y-14">
-          {/* Animated Impact Counters */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-5xl mx-auto">
             {[
-              { target: 157, suffix: '+', label: 'Career Role Benchmarks' },
-              { target: 1200, suffix: '+', label: 'Mapped Industry Skills' },
+              { target: 150, suffix: '', label: 'Curated DSA Sheet Problems' },
               { target: 65, suffix: '+', label: 'Questions Per Career Role' },
               { target: 440, suffix: '+', label: 'Aptitude, Grammar & Soft Qs' },
-            ].map((st) => (
+            ].map((st, idx) => (
               <div
                 key={st.label}
-                className="rounded-2xl bg-[#101018] border border-white/10 p-6 text-center space-y-1.5 hover:-translate-y-1.5 hover:border-amber-400/40 transition-all duration-300"
+                style={{ animationDelay: `${idx * 90}ms` }}
+                className="animate-fade-up rounded-2xl bg-[#0e0e18]/85 backdrop-blur-md border border-white/10 p-6 text-center space-y-1.5 hover:-translate-y-1.5 hover:border-cyan-400/45 hover:shadow-[0_14px_36px_-14px_rgba(34,211,238,0.3)] transition-all duration-300"
               >
-                <div className="text-3xl sm:text-4xl font-extrabold brand-text-moving-hero">
-                  <AnimatedCounter target={st.target} suffix={st.suffix} duration={1600} />
+                <div className="text-3xl sm:text-4xl font-extrabold brand-text-aurora">
+                  <AnimatedCounter target={st.target} suffix={st.suffix} duration={1500} />
                 </div>
                 <div className="text-xs font-medium text-zinc-400">{st.label}</div>
               </div>
             ))}
           </div>
 
-          {/* 3D Interactive Feature Grid */}
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-amber-400">
+                <span className="text-xs font-bold uppercase tracking-widest text-cyan-400">
                   Everything Included
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
@@ -579,7 +625,7 @@ export default function LandingPage({ onOpenAuth }) {
               <button
                 type="button"
                 onClick={() => onOpenAuth('signup')}
-                className="inline-flex items-center space-x-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200"
+                className="inline-flex items-center space-x-1.5 text-xs font-semibold text-cyan-300 hover:text-cyan-200"
               >
                 <span>Unlock all tools free</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -587,13 +633,14 @@ export default function LandingPage({ onOpenAuth }) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 perspective-1200">
-              {features.map((feat) => {
+              {features.map((feat, idx) => {
                 const Icon = feat.icon;
                 return (
                   <div
                     key={feat.title}
                     onClick={() => onOpenAuth('signup')}
-                    className="cursor-pointer group rounded-2xl bg-[#101018] border border-white/10 hover:border-indigo-400/50 p-6 space-y-4 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_50px_-15px_rgba(99,102,241,0.3)]"
+                    style={{ animationDelay: `${idx * 75}ms` }}
+                    className={`animate-fade-up cursor-pointer group rounded-2xl bg-[#0e0e18]/90 backdrop-blur-md border border-white/10 p-6 space-y-4 transition-all duration-300 hover:-translate-y-2 ${feat.glow}`}
                   >
                     <div
                       className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${feat.accent}`}
@@ -601,7 +648,7 @@ export default function LandingPage({ onOpenAuth }) {
                       <Icon className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-white group-hover:text-amber-300 transition-colors">
+                      <h3 className="text-base font-bold text-white group-hover:text-cyan-300 transition-colors">
                         {feat.title}
                       </h3>
                       <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
@@ -614,14 +661,14 @@ export default function LandingPage({ onOpenAuth }) {
             </div>
           </div>
 
-          {/* SECTION 5: How It Works + Bottom CTA */}
+          {/* How It Works */}
           <div id="how-it-works" className="space-y-6 pt-4">
             <div className="text-center max-w-2xl mx-auto">
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                How <span className="brand-text-moving-hero">Campus2Career</span> Works
+                How <span className="brand-text-aurora">Campus2Career</span> Works
               </h2>
               <p className="text-xs sm:text-sm text-zinc-400 mt-1.5">
-                Four structured steps designed for measurable daily progress
+                Four structured steps designed for measurable daily placement progress
               </p>
             </div>
 
@@ -629,30 +676,30 @@ export default function LandingPage({ onOpenAuth }) {
               {[
                 {
                   step: '01',
-                  title: 'Create Your Profile',
-                  desc: 'Sign up free and choose your target career role across 157+ guided tracks.',
+                  title: 'Screen & Diagnose Resume',
+                  desc: 'Upload PDF/DOCX or Camera OCR to audit skills, layout, bullets, and grammar across 5 pillars.',
                 },
                 {
                   step: '02',
-                  title: 'Build & Screen Resume',
-                  desc: 'Use the AI Resume Builder & ATS Screener to spot and close keyword gaps.',
+                  title: 'Fix & Export Vector PDF',
+                  desc: 'Push missing skills into the AI Resume Builder with global phone codes and instant PDF export.',
                 },
                 {
                   step: '03',
-                  title: 'Daily AI Roadmap',
-                  desc: 'Check off skill milestones and log study reflections daily to build streaks.',
+                  title: 'Build Fresh Daily Streaks',
+                  desc: 'Start a fresh 30-day AI Career Roadmap from 0% and log study reflections for milestone badges.',
                 },
                 {
                   step: '04',
-                  title: 'Master Assessments',
-                  desc: 'Practice 65+ role questions and 440+ aptitude & soft-skill interview scenarios.',
+                  title: 'Crack DSA & Quizzes',
+                  desc: 'Solve 150 number-wise LeetCode questions with YouTube solutions and 440+ interview assessments.',
                 },
               ].map((st) => (
                 <div
                   key={st.step}
-                  className="rounded-2xl bg-[#101018] border border-white/10 p-5 space-y-2.5 hover:border-amber-400/35 transition-colors"
+                  className="rounded-2xl bg-[#0e0e18]/90 border border-white/10 p-5 space-y-2.5 hover:border-cyan-400/40 hover:-translate-y-1 transition-all duration-300"
                 >
-                  <span className="text-2xl font-black font-mono text-amber-400/50">
+                  <span className="text-2xl font-black font-mono bg-gradient-to-r from-cyan-400 to-fuchsia-400 bg-clip-text text-transparent">
                     {st.step}
                   </span>
                   <h3 className="text-sm font-bold text-white">{st.title}</h3>
@@ -662,23 +709,24 @@ export default function LandingPage({ onOpenAuth }) {
             </div>
           </div>
 
-          {/* Bottom Launch Banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-950/90 via-[#1b1442] to-amber-950/50 border border-white/15 p-8 sm:p-12 text-center space-y-5">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-amber-300">
-              <Flame className="w-3.5 h-3.5" />
+          {/* Bottom Luminous CTA Banner */}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-950/90 via-[#151336] to-cyan-950/60 border border-white/15 p-8 sm:p-12 text-center space-y-5 shadow-[0_25px_70px_-20px_rgba(34,211,238,0.28)]">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-cyan-300">
+              <Flame className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
               <span>Start Building Momentum Today</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight max-w-2xl mx-auto">
-              Ready to upgrade your resume and career roadmap?
+              Ready to upgrade your resume, DSA skills, and career roadmap?
             </h2>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => onOpenAuth('signup')}
-                className="inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-zinc-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/25 transition-all"
+                className="relative overflow-hidden inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 via-indigo-500 to-violet-600 hover:from-cyan-300 hover:to-violet-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/30 transition-all hover:scale-[1.03]"
               >
-                <span>Create Free Account</span>
-                <ArrowRight className="w-4 h-4" />
+                <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer pointer-events-none" />
+                <span className="relative z-10">Create Free Account</span>
+                <ArrowRight className="w-4 h-4 relative z-10" />
               </button>
               <button
                 type="button"
@@ -692,7 +740,7 @@ export default function LandingPage({ onOpenAuth }) {
         </div>
       </section>
 
-      <div className="dark">
+      <div className="relative z-10 dark">
         <Footer onNavigate={() => onOpenAuth('signup')} />
       </div>
     </div>

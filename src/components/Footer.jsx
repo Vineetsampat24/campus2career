@@ -20,8 +20,6 @@ export default function Footer({ onNavigate }) {
 
   const discoverLinks = [
     { id: 'dsa', label: 'DSA Practice Sheet' },
-    { id: 'jobs', label: 'Job Matches' },
-    { id: 'roles', label: '157+ Role Benchmarks' },
     { id: 'contact', label: 'Contact & Feedback' },
   ];
 

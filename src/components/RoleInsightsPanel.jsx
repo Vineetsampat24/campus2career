@@ -47,16 +47,11 @@ export default function RoleInsightsPanel({
     ? Object.entries(riasec.scores).sort((a, b) => b[1] - a[1])
     : [];
 
-  const shownStack = topMarketStack.slice(0, 8);
-  const stackMatchedCount = shownStack.filter((item) =>
-    matchedLower.has(item.skill.toLowerCase())
-  ).length;
-
-  const hasMarketOrRiasec = shownStack.length > 0 || riasecEntries.length > 0;
+  const hasRiasec = riasecEntries.length > 0;
   const showBenchmarks = section === 'all' || section === 'benchmarks';
   const showRoadmap = section === 'all' || section === 'roadmap';
 
-  if (showBenchmarks && !showRoadmap && !hasMarketOrRiasec && matchedRoles.length === 0) return null;
+  if (showBenchmarks && !showRoadmap && !hasRiasec && matchedRoles.length === 0) return null;
   if (showRoadmap && !showBenchmarks && learningRoadmap.length === 0) {
     return (
       <div className="studio-card rounded-2xl p-6 text-center space-y-3">
@@ -96,21 +91,10 @@ export default function RoleInsightsPanel({
                   Recommended Job Roles
                 </h3>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Top career tracks aligned with your scanned resume skills
+                  Estimated advisory role fit inferred from your scanned resume skills (not a guaranteed shortlist)
                 </p>
               </div>
             </div>
-
-            {onExploreAllRoles && (
-              <button
-                type="button"
-                onClick={onExploreAllRoles}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/25 text-indigo-600 dark:text-indigo-300 text-xs font-semibold transition-all flex-shrink-0"
-              >
-                <span>View All Roles</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -128,8 +112,11 @@ export default function RoleInsightsPanel({
                       {job.category} • {job.matchedCount}/{job.totalEssential} essential skills
                     </p>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[10px] font-bold flex-shrink-0">
-                    {job.matchPct}% fit
+                  <span
+                    title="Estimated advisory score based on resume keyword overlap"
+                    className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold flex-shrink-0"
+                  >
+                    ~{job.matchPct}% Est. Fit
                   </span>
                 </div>
 
@@ -153,91 +140,10 @@ export default function RoleInsightsPanel({
         </div>
       )}
 
-      {showBenchmarks && hasMarketOrRiasec && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-          {/* Clean Aligned Industry Stack Benchmark Table */}
-          {shownStack.length > 0 && (
-            <div className="studio-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-center space-x-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                    <TrendingUp className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
-                      Industry Stack Benchmark
-                    </h3>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      {benchmarkRole}
-                      {soRespondentCount > 0 ? ` • ${soRespondentCount.toLocaleString()} devs` : ''}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-                    {stackMatchedCount}/{shownStack.length} matched
-                  </span>
-                  {category && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800">
-                      {category}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-2.5 flex-1">
-                {shownStack.map((item) => {
-                  const hasSkill = matchedLower.has(item.skill.toLowerCase());
-                  const pct = Math.min(100, Math.round(item.adoptionPct || 0));
-                  return (
-                    <div
-                      key={item.key}
-                      className="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80"
-                    >
-                      <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 w-28 truncate flex-shrink-0">
-                        {item.skill}
-                      </span>
-
-                      <div className="flex-1 bg-zinc-200 dark:bg-zinc-800 h-2 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-700 ${
-                            hasSkill
-                              ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                              : 'bg-gradient-to-r from-indigo-500 to-violet-500'
-                          }`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-
-                      <span className="text-[11px] font-bold font-mono text-zinc-600 dark:text-zinc-300 w-9 text-right flex-shrink-0">
-                        {pct}%
-                      </span>
-
-                      {hasSkill ? (
-                        <span className="inline-flex items-center justify-center space-x-1 w-20 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold flex-shrink-0">
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>Matched</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center justify-center w-20 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-[10px] font-medium flex-shrink-0">
-                          Gap
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
+      {showBenchmarks && hasRiasec && (
+        <div className="grid grid-cols-1 gap-5 items-stretch">
           {/* Clean Career Interest Fit Profile */}
-          {riasecEntries.length > 0 && (
-            <div
-              className={`${
-                shownStack.length > 0 ? '' : 'lg:col-span-2'
-              } studio-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4`}
-            >
+          <div className="studio-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
               <div className="flex items-center space-x-2.5">
                 <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400">
                   <Compass className="w-4 h-4" />
@@ -296,15 +202,14 @@ export default function RoleInsightsPanel({
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <span className="font-mono text-[11px] font-bold text-zinc-600 dark:text-zinc-400 w-12 text-right flex-shrink-0">
-                        {pct}% fit
+                      <span className="font-mono text-[11px] font-bold text-zinc-600 dark:text-zinc-400 w-16 text-right flex-shrink-0">
+                        ~{pct}% est.
                       </span>
                     </div>
                   );
                 })}
               </div>
             </div>
-          )}
         </div>
       )}
 

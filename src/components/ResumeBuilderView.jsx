@@ -25,6 +25,7 @@ import {
   aiAssistResume,
 } from '../services/api';
 import { downloadResumePdf } from '../utils/resumePdf';
+import { COUNTRY_DIAL_CODES } from '../data/countryCodes';
 
 const EMPTY_DRAFT = {
   title: 'My Resume',
@@ -132,6 +133,22 @@ function normalizeUrl(url) {
   return `https://${trimmed}`;
 }
 
+const SORTED_DIAL_CODES = [...COUNTRY_DIAL_CODES].sort((a, b) => b.code.length - a.code.length);
+
+function splitPhoneValue(rawPhone, fallbackCode = '+91') {
+  const val = String(rawPhone || '').trim();
+  if (!val) return { dialCode: fallbackCode, localNumber: '' };
+  for (const item of SORTED_DIAL_CODES) {
+    if (val === item.code || val.startsWith(`${item.code} `) || val.startsWith(`${item.code}-`)) {
+      return {
+        dialCode: item.code,
+        localNumber: val.slice(item.code.length).replace(/^[\s-]+/, ''),
+      };
+    }
+  }
+  return { dialCode: fallbackCode, localNumber: val };
+}
+
 export default function ResumeBuilderView({
   user,
   onSendToAts,
@@ -153,6 +170,7 @@ export default function ResumeBuilderView({
   const [notice, setNotice] = useState('');
   const [summaryVariation, setSummaryVariation] = useState(0);
   const [summaryHistory, setSummaryHistory] = useState([]);
+  const [phoneDialCode, setPhoneDialCode] = useState('+91');
 
   const loadDrafts = async () => {
     try {
@@ -309,7 +327,7 @@ export default function ResumeBuilderView({
         setSummaryHistory((prev) =>
           prev.includes(res.text) ? prev : [...prev.slice(-7), res.text]
         );
-        const engineTag = res.engine === 'gemini' ? 'Gemini AI' : 'Target Role AI';
+        const engineTag = 'Target Role AI';
         showNotice(`${engineTag} generated variation #${nextVar + 1} for ${targetRole} ✨`);
       }
     } catch (err) {
@@ -706,35 +724,88 @@ export default function ResumeBuilderView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {[
                 ['fullName', 'Full Name'],
-                ['phone', 'Phone (+91 ...)'],
+                ['phone', 'Phone Number (All Countries)'],
                 ['email', 'Email Address'],
                 ['linkedin', 'LinkedIn URL'],
                 ['github', 'GitHub URL'],
                 ['location', 'Location (City, Country)'],
                 ['headline', 'Target Role (for AI & ATS)'],
-              ].map(([key, label]) => (
-                <div key={key} className={key === 'headline' ? 'sm:col-span-2' : ''}>
-                  <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                    {label}
-                  </label>
-                  <input
-                    type="text"
-                    value={form.personal[key] || ''}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setForm((p) => ({
-                        ...p,
-                        personal: { ...p.personal, [key]: val },
-                      }));
-                      if (key === 'headline') {
-                        setSummaryHistory([]);
-                        setSummaryVariation(0);
-                      }
-                    }}
-                    className="w-full bg-slate-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-              ))}
+              ].map(([key, label]) => {
+                if (key === 'phone') {
+                  const { dialCode, localNumber } = splitPhoneValue(form.personal.phone, phoneDialCode);
+                  return (
+                    <div key={key}>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        {label}
+                      </label>
+                      <div className="flex gap-1.5">
+                        <select
+                          aria-label="Country Dial Code"
+                          value={dialCode}
+                          onChange={(e) => {
+                            const nextCode = e.target.value;
+                            setPhoneDialCode(nextCode);
+                            setForm((p) => ({
+                              ...p,
+                              personal: {
+                                ...p.personal,
+                                phone: localNumber ? `${nextCode} ${localNumber}` : nextCode,
+                              },
+                            }));
+                          }}
+                          className="w-28 sm:w-32 bg-slate-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 rounded-xl px-2 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-indigo-500 flex-shrink-0"
+                        >
+                          {COUNTRY_DIAL_CODES.map((c) => (
+                            <option key={`${c.iso}-${c.code}`} value={c.code}>
+                              {c.iso} ({c.code}) — {c.name}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="tel"
+                          placeholder="Phone number"
+                          value={localNumber}
+                          onChange={(e) => {
+                            const num = e.target.value;
+                            setForm((p) => ({
+                              ...p,
+                              personal: {
+                                ...p.personal,
+                                phone: num.trim() ? `${dialCode} ${num.trimStart()}` : '',
+                              },
+                            }));
+                          }}
+                          className="flex-1 min-w-0 bg-slate-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-indigo-500"
+                        />
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={key} className={key === 'headline' ? 'sm:col-span-2' : ''}>
+                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                      {label}
+                    </label>
+                    <input
+                      type="text"
+                      value={form.personal[key] || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setForm((p) => ({
+                          ...p,
+                          personal: { ...p.personal, [key]: val },
+                        }));
+                        if (key === 'headline') {
+                          setSummaryHistory([]);
+                          setSummaryVariation(0);
+                        }
+                      }}
+                      className="w-full bg-slate-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                );
+              })}
             </div>
 
             {form.template === 'modern' && (
