@@ -18,31 +18,6 @@ A sleek, full-stack **MERN** (MongoDB, Express.js, React.js, Node.js) ATS resume
   - Protected REST API endpoints for auth, resume upload & scoring, and scan history CRUD.
   - Automatic local JSON fallback (`server/data/db.json`) if MongoDB is not running locally during development.
 
----
-
-## Running the Full-Stack App
-
-### 1. Configure Environment Variables
-Edit `.env` (already created from `.env.example`):
-```env
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/promptforge_ats
-JWT_SECRET=your_jwt_secret
-CLIENT_URL=http://localhost:5173
-```
-*(You can point `MONGODB_URI` to local MongoDB or a MongoDB Atlas connection string.)*
-
-### 2. Start Both Backend & Frontend Together
-```bash
-npm run dev:all
-```
-- **Frontend (Vite + React)**: `http://localhost:5173`
-- **Backend (Express API)**: `http://localhost:5000`
-
-*(Or run separately: `npm run server` for backend and `npm run dev` for frontend.)*
-
----
-
 ## API Endpoints
 
 | Method | Endpoint | Auth | Description |
