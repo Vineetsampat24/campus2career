@@ -498,16 +498,19 @@ export default function AssessmentView() {
           </div>
 
           <div className="studio-card rounded-2xl p-5 space-y-3">
-            <h3 className="text-xs font-bold text-zinc-900 dark:text-white">
-              Assessment History
-            </h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold text-zinc-900 dark:text-white">
+                Assessment History
+              </h3>
+              <span className="text-[10px] text-zinc-500">Last 6 Attempts</span>
+            </div>
             {pastResults.length === 0 ? (
               <p className="text-xs text-zinc-500">
-                Complete an assessment to record your domain scores here.
+                Complete an assessment to record your last 6 domain scores here.
               </p>
             ) : (
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                {pastResults.slice(0, 8).map((r) => (
+                {pastResults.slice(0, 6).map((r) => (
                   <div
                     key={r._id || r.id}
                     className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2"

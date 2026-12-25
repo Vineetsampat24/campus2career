@@ -1,89 +1,63 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
-  Filter,
-  ArrowUpDown,
   ChevronDown,
   ChevronUp,
-  ChevronsUpDown,
-  Eye,
-  EyeOff,
-  RotateCcw,
   Shuffle,
   Check,
-  Code2,
-  PlayCircle,
-  FileEdit,
+  Play,
+  Square,
+  Youtube,
+  FileText,
   Star,
-  ExternalLink,
-  Lock,
-  Sparkles,
-  Trophy,
   X,
-  ListOrdered,
-  Layers,
-  Zap,
-  BookmarkCheck,
+  Flame,
+  Sparkles,
+  RotateCcw,
 } from 'lucide-react';
-import { DSA_CATEGORIES, ALL_DSA_PROBLEMS } from '../data/dsaQuestions';
+import { DSA_CATEGORIES, ALL_DSA_PROBLEMS, ALL_DSA_COMPANIES } from '../data/dsaQuestions';
 import { useAuth } from '../context/AuthContext';
 
-function LeetCodeIcon({ className = 'w-4 h-4' }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M12 13h7.5" />
-      <path d="M9.424 7.268l4.999 -4.999" />
-      <path d="M16.633 16.644l-2.402 2.415a3.189 3.189 0 0 1 -4.524 0l-3.77 -3.787a3.223 3.223 0 0 1 0 -4.544l3.77 -3.787a3.189 3.189 0 0 1 4.524 0l2.302 2.313" />
-    </svg>
-  );
-}
-
-const DIFF_ORDER = { Easy: 1, Medium: 2, Hard: 3 };
-
-const DIFF_STYLES = {
-  Easy: 'text-emerald-600 dark:text-emerald-400',
-  Medium: 'text-amber-600 dark:text-amber-400',
-  Hard: 'text-rose-600 dark:text-rose-400',
+const LEVEL_PILL = {
+  Easy: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/35',
+  Medium: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/35',
+  Hard: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/35',
 };
 
-const MODE_TABS = [
-  {
-    id: 'topics',
-    label: 'Pattern Sheet 150',
-    sub: '18 Core Patterns',
-    icon: Trophy,
-  },
-  {
-    id: 'numberwise',
-    label: 'All Number-Wise',
-    sub: 'LC #1 → #2013',
-    icon: ListOrdered,
-  },
-  {
-    id: 'sprint75',
-    label: 'Quick Sprint 75',
-    sub: 'High Frequency',
-    icon: Zap,
-  },
-  {
-    id: 'starred',
-    label: 'Starred & Notes',
-    sub: 'Revision Queue',
-    icon: BookmarkCheck,
-  },
-];
+const COMPANY_COLORS = {
+  Google: 'bg-white text-blue-600 border-slate-200',
+  Amazon: 'bg-white text-amber-600 border-slate-200',
+  Microsoft: 'bg-white text-sky-600 border-slate-200',
+  Meta: 'bg-white text-indigo-600 border-slate-200',
+  Apple: 'bg-white text-zinc-900 border-slate-200',
+  Adobe: 'bg-white text-rose-600 border-slate-200',
+  Uber: 'bg-white text-zinc-900 border-slate-200',
+  Flipkart: 'bg-white text-blue-500 border-slate-200',
+  Atlassian: 'bg-white text-blue-700 border-slate-200',
+  Walmart: 'bg-white text-amber-500 border-slate-200',
+  Goldman: 'bg-white text-slate-800 border-slate-200',
+  Bloomberg: 'bg-white text-violet-700 border-slate-200',
+  Netflix: 'bg-white text-red-600 border-slate-200',
+  Airbnb: 'bg-white text-rose-500 border-slate-200',
+  TCS: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  Infosys: 'bg-sky-50 text-sky-700 border-sky-200',
+  Wipro: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  Accenture: 'bg-purple-50 text-purple-700 border-purple-200',
+  Cognizant: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+  Capgemini: 'bg-blue-50 text-blue-700 border-blue-200',
+  HCL: 'bg-teal-50 text-teal-700 border-teal-200',
+};
+
+function formatTimer(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
 
 export default function DsaPracticeView() {
   const { user } = useAuth();
-  const storageKey = `c2c_dsa_progress_v1_${user?._id || user?.id || user?.email || 'guest'}`;
+  const storageKey = `c2c_dsa_progress_v2_${user?._id || user?.id || user?.email || 'guest'}`;
 
   const [state, setState] = useState(() => {
     try {
@@ -94,12 +68,13 @@ export default function DsaPracticeView() {
           solved: Array.isArray(parsed.solved) ? parsed.solved : [],
           starred: Array.isArray(parsed.starred) ? parsed.starred : [],
           notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
+          streakDays: Array.isArray(parsed.streakDays) ? parsed.streakDays : [],
         };
       }
     } catch {
-      // Ignore storage read errors
+      // Ignore read errors
     }
-    return { solved: [], starred: [], notes: {} };
+    return { solved: [], starred: [], notes: {}, streakDays: [] };
   });
 
   useEffect(() => {
@@ -113,131 +88,67 @@ export default function DsaPracticeView() {
   const solvedSet = useMemo(() => new Set(state.solved), [state.solved]);
   const starredSet = useMemo(() => new Set(state.starred), [state.starred]);
 
-  const [modeTab, setModeTab] = useState('topics'); // 'topics' | 'numberwise' | 'sprint75' | 'starred'
   const [search, setSearch] = useState('');
-  const [difficultyFilter, setDifficultyFilter] = useState('All'); // 'All' | 'Easy' | 'Medium' | 'Hard'
-  const [statusFilter, setStatusFilter] = useState('All'); // 'All' | 'Unsolved' | 'Solved' | 'Starred'
-  const [sortBy, setSortBy] = useState('number-asc'); // 'number-asc' | 'number-desc' | 'sheet' | 'difficulty' | 'frequency'
-  const [showFilters, setShowFilters] = useState(false);
-  const [hideDifficulty, setHideDifficulty] = useState(false);
+  const [difficultyFilter, setDifficultyFilter] = useState('All');
+  const [topicFilter, setTopicFilter] = useState('All');
+  const [companyFilter, setCompanyFilter] = useState('All');
+  const [savedOnly, setSavedOnly] = useState(false);
 
   const [expandedCats, setExpandedCats] = useState(() => {
     const init = {};
     DSA_CATEGORIES.forEach((c, i) => {
-      init[c.id] = i < 3; // first 3 expanded by default for instant clarity
+      init[c.id] = i < 2;
     });
     return init;
   });
 
-  const [randomPick, setRandomPick] = useState(null);
-  const [hintProblem, setHintProblem] = useState(null);
-  const [noteModalProblem, setNoteModalProblem] = useState(null);
+  const [activeTimerId, setActiveTimerId] = useState(null);
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [openCompanyRowId, setOpenCompanyRowId] = useState(null);
+  const [hintModalProblem, setHintModalProblem] = useState(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const [randomHighlightId, setRandomHighlightId] = useState(null);
 
-  // High-frequency Top 75 slice for Sprint mode
-  const sprint75Ids = useMemo(() => {
-    const ranked = [...ALL_DSA_PROBLEMS]
-      .sort(
-        (a, b) =>
-          b.frequency - a.frequency ||
-          DIFF_ORDER[a.difficulty] - DIFF_ORDER[b.difficulty] ||
-          a.id - b.id
-      )
-      .slice(0, 75);
-    return new Set(ranked.map((p) => p.id));
+  useEffect(() => {
+    const closePopover = () => setOpenCompanyRowId(null);
+    window.addEventListener('click', closePopover);
+    return () => window.removeEventListener('click', closePopover);
   }, []);
 
-  const scopedPool = useMemo(() => {
-    if (modeTab === 'sprint75') return ALL_DSA_PROBLEMS.filter((p) => sprint75Ids.has(p.id));
-    if (modeTab === 'starred') return ALL_DSA_PROBLEMS.filter((p) => starredSet.has(p.id) || state.notes[p.id]);
-    return ALL_DSA_PROBLEMS;
-  }, [modeTab, sprint75Ids, starredSet, state.notes]);
-
-  const stats = useMemo(() => {
-    const base = modeTab === 'sprint75' ? scopedPool : ALL_DSA_PROBLEMS;
-    const calc = (diff) => {
-      const list = diff ? base.filter((p) => p.difficulty === diff) : base;
-      const done = list.filter((p) => solvedSet.has(p.id)).length;
-      const total = list.length;
-      return {
-        done,
-        total,
-        pct: total > 0 ? Math.round((done / total) * 100) : 0,
-      };
-    };
-    return {
-      all: calc(null),
-      easy: calc('Easy'),
-      medium: calc('Medium'),
-      hard: calc('Hard'),
-      unsolvedCount: base.filter((p) => !solvedSet.has(p.id)).length,
-      starredCount: base.filter((p) => starredSet.has(p.id)).length,
-    };
-  }, [modeTab, scopedPool, solvedSet, starredSet]);
-
-  const filterAndSortProblems = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return (list) => {
-      const filtered = list.filter((p) => {
-        if (modeTab === 'sprint75' && !sprint75Ids.has(p.id)) return false;
-        if (modeTab === 'starred' && !starredSet.has(p.id) && !state.notes[p.id]) return false;
-
-        if (difficultyFilter !== 'All' && p.difficulty !== difficultyFilter) return false;
-
-        if (statusFilter === 'Solved' && !solvedSet.has(p.id)) return false;
-        if (statusFilter === 'Unsolved' && solvedSet.has(p.id)) return false;
-        if (statusFilter === 'Starred' && !starredSet.has(p.id)) return false;
-
-        if (q) {
-          const matchesId = String(p.id).includes(q.replace(/^#/, ''));
-          const matchesTitle = p.title.toLowerCase().includes(q);
-          const matchesCat = p.categoryName.toLowerCase().includes(q);
-          if (!matchesId && !matchesTitle && !matchesCat) return false;
+  useEffect(() => {
+    if (!activeTimerId) return undefined;
+    const id = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setActiveTimerId(null);
+          return 0;
         }
-        return true;
+        return prev - 1;
       });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [activeTimerId]);
 
-      const sorted = [...filtered];
-      sorted.sort((a, b) => {
-        if (sortBy === 'number-asc') return a.id - b.id;
-        if (sortBy === 'number-desc') return b.id - a.id;
-        if (sortBy === 'difficulty') return DIFF_ORDER[a.difficulty] - DIFF_ORDER[b.difficulty] || a.id - b.id;
-        if (sortBy === 'frequency') return b.frequency - a.frequency || a.id - b.id;
-        return a.categoryOrder - b.categoryOrder || a.sheetOrder - b.sheetOrder;
-      });
-      return sorted;
-    };
-  }, [
-    search,
-    difficultyFilter,
-    statusFilter,
-    sortBy,
-    modeTab,
-    sprint75Ids,
-    starredSet,
-    solvedSet,
-    state.notes,
-  ]);
-
-  const flatProblems = useMemo(
-    () => filterAndSortProblems(ALL_DSA_PROBLEMS),
-    [filterAndSortProblems]
-  );
-
-  const visibleCategories = useMemo(() => {
-    return DSA_CATEGORIES.map((cat) => ({
-      ...cat,
-      visibleProblems: filterAndSortProblems(cat.problems),
-    })).filter((cat) => cat.visibleProblems.length > 0);
-  }, [filterAndSortProblems]);
+  const startOrToggleTimer = (problem) => {
+    if (activeTimerId === problem.id) {
+      setActiveTimerId(null);
+      setSecondsLeft(0);
+    } else {
+      setActiveTimerId(problem.id);
+      setSecondsLeft((problem.timerMinutes || 30) * 60);
+    }
+  };
 
   const toggleSolved = (id) => {
+    const todayStr = new Date().toISOString().slice(0, 10);
     setState((prev) => {
       const exists = prev.solved.includes(id);
-      return {
-        ...prev,
-        solved: exists ? prev.solved.filter((x) => x !== id) : [...prev.solved, id],
-      };
+      const nextSolved = exists ? prev.solved.filter((x) => x !== id) : [...prev.solved, id];
+      const nextStreakDays =
+        !exists && !prev.streakDays.includes(todayStr)
+          ? [...prev.streakDays, todayStr].slice(-30)
+          : prev.streakDays;
+      return { ...prev, solved: nextSolved, streakDays: nextStreakDays };
     });
   };
 
@@ -251,736 +162,783 @@ export default function DsaPracticeView() {
     });
   };
 
-  const openNoteEditor = (problem) => {
-    setNoteModalProblem(problem);
+  const openHintNotes = (problem) => {
+    setHintModalProblem(problem);
     setNoteDraft(state.notes[problem.id] || '');
   };
 
   const saveNote = () => {
-    if (!noteModalProblem) return;
+    if (!hintModalProblem) return;
     const trimmed = noteDraft.trim();
     setState((prev) => {
       const nextNotes = { ...prev.notes };
-      if (trimmed) nextNotes[noteModalProblem.id] = trimmed;
-      else delete nextNotes[noteModalProblem.id];
+      if (trimmed) nextNotes[hintModalProblem.id] = trimmed;
+      else delete nextNotes[hintModalProblem.id];
       return { ...prev, notes: nextNotes };
     });
-    setNoteModalProblem(null);
+    setHintModalProblem(null);
   };
 
-  const allExpanded = useMemo(
-    () => visibleCategories.every((c) => expandedCats[c.id]),
-    [visibleCategories, expandedCats]
+  const stats = useMemo(() => {
+    const calc = (diff) => {
+      const list = diff ? ALL_DSA_PROBLEMS.filter((p) => p.difficulty === diff) : ALL_DSA_PROBLEMS;
+      const done = list.filter((p) => solvedSet.has(p.id)).length;
+      const total = list.length;
+      return { done, total, pct: total > 0 ? Math.round((done / total) * 1000) / 10 : 0 };
+    };
+    return {
+      all: calc(null),
+      easy: calc('Easy'),
+      medium: calc('Medium'),
+      hard: calc('Hard'),
+      savedCount: ALL_DSA_PROBLEMS.filter((p) => starredSet.has(p.id)).length,
+    };
+  }, [solvedSet, starredSet]);
+
+  const filteredCategories = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return DSA_CATEGORIES.filter((cat) => topicFilter === 'All' || cat.id === topicFilter)
+      .map((cat) => {
+        const list = cat.problems.filter((p) => {
+          if (savedOnly && !starredSet.has(p.id)) return false;
+          if (difficultyFilter !== 'All' && p.difficulty !== difficultyFilter) return false;
+          if (companyFilter === 'Product' && !p.companies.some((c) => c.type === 'Product')) return false;
+          if (companyFilter === 'Service' && !p.companies.some((c) => c.type === 'Service')) return false;
+          if (
+            companyFilter !== 'All' &&
+            companyFilter !== 'Product' &&
+            companyFilter !== 'Service' &&
+            !p.companies.some((c) => c.name === companyFilter)
+          ) {
+            return false;
+          }
+          if (q) {
+            const matchId = String(p.id).includes(q.replace(/^#/, ''));
+            const matchTitle = p.title.toLowerCase().includes(q);
+            const matchCompany = p.companies.some((c) => c.name.toLowerCase().includes(q));
+            if (!matchId && !matchTitle && !matchCompany) return false;
+          }
+          return true;
+        });
+        return { ...cat, visibleProblems: list };
+      })
+      .filter((cat) => cat.visibleProblems.length > 0);
+  }, [search, difficultyFilter, topicFilter, companyFilter, savedOnly, starredSet]);
+
+  const totalVisibleCount = useMemo(
+    () => filteredCategories.reduce((acc, c) => acc + c.visibleProblems.length, 0),
+    [filteredCategories]
   );
 
-  const handleToggleAllCategories = () => {
-    const nextVal = !allExpanded;
-    const next = {};
-    DSA_CATEGORIES.forEach((c) => {
-      next[c.id] = nextVal;
+  const currentStreakDays = useMemo(() => {
+    const set = new Set(state.streakDays);
+    let streak = 0;
+    const today = new Date();
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      if (set.has(key)) streak += 1;
+      else if (i > 0) break;
+    }
+    return streak;
+  }, [state.streakDays]);
+
+  const weekDays = useMemo(() => {
+    const labels = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+    const set = new Set(state.streakDays);
+    const today = new Date();
+    const start = new Date(today);
+    start.setDate(today.getDate() - today.getDay());
+    return labels.map((label, idx) => {
+      const d = new Date(start);
+      d.setDate(start.getDate() + idx);
+      const key = d.toISOString().slice(0, 10);
+      return {
+        label,
+        active: set.has(key),
+        isToday: d.toDateString() === today.toDateString(),
+      };
     });
-    setExpandedCats(next);
-  };
+  }, [state.streakDays]);
 
-  const handleReset = () => {
-    if (search || difficultyFilter !== 'All' || statusFilter !== 'All') {
-      setSearch('');
-      setDifficultyFilter('All');
-      setStatusFilter('All');
-      setSortBy('number-asc');
-      setRandomPick(null);
-      return;
-    }
-    if (window.confirm('Reset all solved checkboxes, stars, and notes for your DSA sheet?')) {
-      setState({ solved: [], starred: [], notes: {} });
-      setRandomPick(null);
-    }
-  };
-
-  const pickRandom = (kind) => {
-    const base = modeTab === 'sprint75' ? scopedPool : ALL_DSA_PROBLEMS;
-    let pool = base;
-    if (kind === 'unsolved') pool = base.filter((p) => !solvedSet.has(p.id));
-    else if (kind === 'starred') pool = base.filter((p) => starredSet.has(p.id));
+  const pickRandomProblem = () => {
+    const pool = filteredCategories.flatMap((c) => c.visibleProblems);
     if (pool.length === 0) return;
-
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    setRandomPick(chosen);
-    setExpandedCats((prev) => ({ ...prev, [chosen.categoryId]: true }));
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setRandomHighlightId(pick.id);
+    setExpandedCats((prev) => ({ ...prev, [pick.categoryId]: true }));
   };
 
-  const renderProblemTable = (problems, showCategoryBadge = false) => (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left border-collapse">
-        <thead>
-          <tr className="border-b border-slate-200 dark:border-zinc-800/80 text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
-            <th className="py-2.5 pl-4 pr-2 w-12">Status</th>
-            <th className="py-2.5 px-2 w-14">No.</th>
-            <th className="py-2.5 px-3">Problem</th>
-            <th className="py-2.5 px-3 w-24 text-center">Difficulty</th>
-            <th className="py-2.5 px-3 w-24 text-center">Frequency</th>
-            <th className="py-2.5 px-3 w-20 text-center">Leetcode</th>
-            <th className="py-2.5 px-3 w-24 text-center">Solution</th>
-            <th className="py-2.5 pl-3 pr-4 w-24 text-center">Actions</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/60 text-xs">
-          {problems.map((p, idx) => {
-            const isSolved = solvedSet.has(p.id);
-            const isStarred = starredSet.has(p.id);
-            const hasNote = Boolean(state.notes[p.id]);
-            const isPicked = randomPick?.id === p.id;
+  const resetAllFilters = () => {
+    setSearch('');
+    setDifficultyFilter('All');
+    setTopicFilter('All');
+    setCompanyFilter('All');
+    setSavedOnly(false);
+    setRandomHighlightId(null);
+  };
 
-            return (
-              <tr
-                key={p.id}
-                className={`transition-colors ${
-                  isPicked
-                    ? 'bg-indigo-500/10 dark:bg-indigo-500/15'
-                    : isSolved
-                      ? 'bg-emerald-500/[0.03] dark:bg-emerald-500/[0.04]'
-                      : 'hover:bg-slate-50 dark:hover:bg-zinc-900/60'
-                }`}
-              >
-                {/* Status Checkbox */}
-                <td className="py-3 pl-4 pr-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleSolved(p.id)}
-                    aria-label={`Mark ${p.title} as ${isSolved ? 'unsolved' : 'solved'}`}
-                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all ${
-                      isSolved
-                        ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm shadow-emerald-500/30'
-                        : 'border-slate-300 dark:border-zinc-700 hover:border-indigo-500 dark:hover:border-indigo-400 bg-white dark:bg-zinc-950'
-                    }`}
-                  >
-                    {isSolved && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
-                  </button>
-                </td>
+  const ringRadius = 40;
+  const ringCirc = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCirc - (stats.all.pct / 100) * ringCirc;
 
-                {/* Sequential # + LeetCode # */}
-                <td className="py-3 px-2 font-mono text-[11px] font-semibold text-slate-400 dark:text-zinc-500">
-                  {idx + 1}.
-                </td>
-
-                {/* Problem Title (clickable -> LeetCode) */}
-                <td className="py-3 px-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <a
-                      href={p.leetcodeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`font-semibold hover:underline inline-flex items-center gap-1.5 ${
-                        isSolved
-                          ? 'text-emerald-700 dark:text-emerald-300'
-                          : 'text-sky-600 dark:text-sky-400'
-                      }`}
-                    >
-                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800/90 text-slate-700 dark:text-zinc-300">
-                        #{p.id}
-                      </span>
-                      <span>{p.title}</span>
-                    </a>
-                    {p.premium && (
-                      <span
-                        title="LeetCode Premium Problem"
-                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
-                      >
-                        <Lock className="w-2.5 h-2.5" />
-                        <span>Premium</span>
-                      </span>
-                    )}
-                    {showCategoryBadge && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
-                        {p.categoryName}
-                      </span>
-                    )}
-                  </div>
-                </td>
-
-                {/* Difficulty */}
-                <td className="py-3 px-3 text-center">
-                  {hideDifficulty ? (
-                    <span className="inline-block w-12 h-3 rounded bg-slate-200 dark:bg-zinc-800 align-middle" />
-                  ) : (
-                    <span className={`font-semibold ${DIFF_STYLES[p.difficulty]}`}>
-                      {p.difficulty}
-                    </span>
-                  )}
-                </td>
-
-                {/* Frequency 5-bar indicator */}
-                <td className="py-3 px-3">
-                  <div
-                    className="flex items-center justify-center space-x-0.5"
-                    title={`Interview Frequency: ${p.frequency}/5`}
-                  >
-                    {[1, 2, 3, 4, 5].map((bar) => (
-                      <span
-                        key={bar}
-                        className={`w-1.5 h-3.5 rounded-sm ${
-                          bar <= p.frequency
-                            ? 'bg-orange-500'
-                            : 'bg-slate-200 dark:bg-zinc-800'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </td>
-
-                {/* Leetcode Icon Link */}
-                <td className="py-3 px-3 text-center">
-                  <a
-                    href={p.leetcodeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={`Open #${p.id}. ${p.title} on LeetCode`}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 dark:text-zinc-300 hover:text-amber-500 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
-                  >
-                    <LeetCodeIcon className="w-4 h-4" />
-                  </a>
-                </td>
-
-                {/* Solution: Pattern Hint + YouTube Auto-Search */}
-                <td className="py-3 px-3">
-                  <div className="flex items-center justify-center space-x-1">
-                    <button
-                      type="button"
-                      onClick={() => setHintProblem(hintProblem?.id === p.id ? null : p)}
-                      title="View Algorithm Pattern Hint"
-                      className={`p-1.5 rounded-lg transition-colors ${
-                        hintProblem?.id === p.id
-                          ? 'bg-indigo-500/15 text-indigo-500'
-                          : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
-                      }`}
-                    >
-                      <Code2 className="w-4 h-4" />
-                    </button>
-                    <a
-                      href={p.youtubeSearchUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={`Search YouTube for "${p.id}. ${p.title} solution"`}
-                      className="p-1.5 rounded-lg text-slate-500 dark:text-zinc-300 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                    >
-                      <PlayCircle className="w-4 h-4" />
-                    </a>
-                  </div>
-                </td>
-
-                {/* Actions: Notes + Star */}
-                <td className="py-3 pl-3 pr-4">
-                  <div className="flex items-center justify-center space-x-1">
-                    <button
-                      type="button"
-                      onClick={() => openNoteEditor(p)}
-                      title={hasNote ? 'Edit saved note' : 'Add personal note'}
-                      className={`relative p-1.5 rounded-lg transition-colors ${
-                        hasNote
-                          ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10'
-                          : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
-                      }`}
-                    >
-                      <FileEdit className="w-4 h-4" />
-                      {hasNote && (
-                        <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-indigo-500" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleStarred(p.id)}
-                      title={isStarred ? 'Remove star' : 'Star for revision'}
-                      className={`p-1.5 rounded-lg transition-colors ${
-                        isStarred
-                          ? 'text-amber-500 bg-amber-500/10'
-                          : 'text-slate-400 dark:text-zinc-500 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-zinc-800'
-                      }`}
-                    >
-                      <Star className={`w-4 h-4 ${isStarred ? 'fill-amber-400 text-amber-400' : ''}`} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
+  const currentMonthLabel = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
 
   return (
     <div className="space-y-5 animate-fade-in">
-      {/* Top 4 Mode Tabs (inspired by AlgoMaster header bar) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-white dark:bg-[#111218] border border-slate-200 dark:border-zinc-800 shadow-sm">
-        {MODE_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = modeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setModeTab(tab.id)}
-              className={`flex items-center justify-center space-x-3 py-3 px-4 rounded-xl text-left transition-all ${
-                active
-                  ? 'bg-emerald-500/10 dark:bg-zinc-900 border-b-2 border-emerald-500 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-900/50'
-              }`}
-            >
-              <Icon
-                className={`w-5 h-5 flex-shrink-0 ${
-                  active ? 'text-emerald-500' : 'text-slate-400 dark:text-zinc-500'
-                }`}
-              />
-              <div>
-                <div className="text-xs sm:text-sm font-bold leading-tight">{tab.label}</div>
-                <div className="text-[11px] text-slate-500 dark:text-zinc-400">{tab.sub}</div>
-              </div>
-            </button>
-          );
-        })}
+      {/* Top Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSavedOnly((v) => !v)}
+            className={`inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+              savedOnly
+                ? 'bg-amber-500 text-white border-amber-400 shadow-sm'
+                : 'bg-white/80 dark:bg-zinc-900/80 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-amber-400 backdrop-blur-md'
+            }`}
+          >
+            <Star className={`w-3.5 h-3.5 ${savedOnly ? 'fill-current' : 'text-amber-500'}`} />
+            <span>Saved Questions ({stats.savedCount})</span>
+          </button>
+
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+            <Check className="w-3.5 h-3.5" />
+            <span>{ALL_DSA_PROBLEMS.length} Free Important Problems</span>
+          </span>
+        </div>
+
+        {(search || difficultyFilter !== 'All' || topicFilter !== 'All' || companyFilter !== 'All' || savedOnly) && (
+          <button
+            type="button"
+            onClick={resetAllFilters}
+            className="inline-flex items-center space-x-1 text-xs font-medium text-zinc-500 hover:text-sky-500"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Clear Filters</span>
+          </button>
+        )}
       </div>
 
-      {/* Overview Header + Progress Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left: Description, Search/Filter Controls & Random Picker */}
-        <div className="lg:col-span-8 space-y-3.5">
-          <div className="studio-card rounded-2xl p-5 space-y-4">
-            <div>
-              <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                Master DSA Patterns:{' '}
-                <span className="font-normal text-slate-600 dark:text-zinc-300">
-                  Practice 150 curated LeetCode interview questions organized by pattern &amp; problem number. Click any question to open LeetCode or click Play to search its YouTube solution.
-                </span>
+      {/* Main 2-Column Layout */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left Main Area */}
+        <div className="xl:col-span-9 space-y-4">
+          {/* Sleek Hero Banner */}
+          <div className="relative overflow-hidden studio-card rounded-2xl p-6 sm:p-7 border border-zinc-200 dark:border-zinc-800/90">
+            <div className="absolute -right-14 -top-14 w-64 h-64 bg-sky-500/15 rounded-full blur-3xl animate-aurora pointer-events-none" />
+            <div className="absolute -left-14 -bottom-14 w-56 h-56 bg-indigo-500/15 rounded-full blur-3xl animate-aurora-delayed pointer-events-none" />
+            <div className="relative z-10">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
+                Your Curated{' '}
+                <span className="brand-text-moving">DSA Practice Sheet</span>
               </h1>
+              <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 mt-1.5 max-w-2xl">
+                Click any problem title to launch directly on LeetCode (free). Hover or click company badges to inspect Product-Based &amp; Service-Based companies.
+              </p>
             </div>
+          </div>
 
-            {/* Search & Action Toolbar */}
+          {/* Filter Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative flex-1 min-w-[200px]">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <select
+                value={difficultyFilter}
+                onChange={(e) => setDifficultyFilter(e.target.value)}
+                className="px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#13141c]/90 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 backdrop-blur-md focus:outline-none focus:border-sky-500"
+              >
+                <option value="All">Difficulty: All</option>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+              </select>
+
+              <select
+                value={topicFilter}
+                onChange={(e) => setTopicFilter(e.target.value)}
+                className="px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#13141c]/90 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 backdrop-blur-md focus:outline-none focus:border-sky-500"
+              >
+                <option value="All">Topics: All ({DSA_CATEGORIES.length})</option>
+                {DSA_CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={companyFilter}
+                onChange={(e) => setCompanyFilter(e.target.value)}
+                className="px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#13141c]/90 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 backdrop-blur-md focus:outline-none focus:border-sky-500"
+              >
+                <option value="All">Companies: All</option>
+                <option value="Product">Product-Based Only</option>
+                <option value="Service">Service-Based Only</option>
+                <optgroup label="Specific Companies">
+                  {ALL_DSA_COMPANIES.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name} ({c.type})
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search problems by # or name..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
+                  placeholder="Search problem or company..."
+                  className="bg-white/90 dark:bg-[#13141c]/90 border border-zinc-200 dark:border-zinc-800 rounded-xl pl-8 pr-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 w-48 backdrop-blur-md focus:outline-none focus:border-sky-500"
                 />
               </div>
-
-              <button
-                type="button"
-                onClick={() => setShowFilters((s) => !s)}
-                className={`inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ${
-                  showFilters || difficultyFilter !== 'All' || statusFilter !== 'All'
-                    ? 'bg-indigo-500/10 border-indigo-500/40 text-indigo-600 dark:text-indigo-300'
-                    : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800'
-                }`}
-              >
-                <Filter className="w-3.5 h-3.5" />
-                <span>Filters</span>
-                <ChevronDown className="w-3.5 h-3.5" />
-              </button>
-
-              <div className="relative inline-flex items-center">
-                <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  aria-label="Sort problems"
-                  className="pl-8 pr-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-indigo-500"
-                >
-                  <option value="number-asc">Sort: Number-Wise (# Asc)</option>
-                  <option value="number-desc">Sort: Number-Wise (# Desc)</option>
-                  <option value="sheet">Sort: Sheet Pattern Order</option>
-                  <option value="difficulty">Sort: Difficulty</option>
-                  <option value="frequency">Sort: Frequency</option>
-                </select>
-              </div>
-
-              {modeTab !== 'numberwise' && (
-                <button
-                  type="button"
-                  onClick={handleToggleAllCategories}
-                  title={allExpanded ? 'Collapse all categories' : 'Expand all categories'}
-                  className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
-                >
-                  <ChevronsUpDown className="w-4 h-4" />
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setHideDifficulty((h) => !h)}
-                title={hideDifficulty ? 'Show difficulty labels' : 'Hide difficulty labels'}
-                className={`p-2 rounded-xl border transition-colors ${
-                  hideDifficulty
-                    ? 'bg-amber-500/10 border-amber-500/40 text-amber-500'
-                    : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800'
-                }`}
-              >
-                {hideDifficulty ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleReset}
-                title="Reset filters / progress"
-                className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-rose-500 hover:bg-slate-50 dark:hover:bg-zinc-800"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
             </div>
 
-            {/* Expandable Filter Strip */}
-            {showFilters && (
-              <div className="pt-2 border-t border-slate-200 dark:border-zinc-800 flex flex-wrap items-center gap-4 text-xs">
-                <div className="flex items-center space-x-1.5">
-                  <span className="text-slate-500 dark:text-zinc-400 font-semibold">Difficulty:</span>
-                  {['All', 'Easy', 'Medium', 'Hard'].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setDifficultyFilter(d)}
-                      className={`px-2.5 py-1 rounded-lg font-semibold ${
-                        difficultyFilter === d
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-slate-100 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      {d}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center space-x-1.5">
-                  <span className="text-slate-500 dark:text-zinc-400 font-semibold">Status:</span>
-                  {['All', 'Unsolved', 'Solved', 'Starred'].map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => setStatusFilter(st)}
-                      className={`px-2.5 py-1 rounded-lg font-semibold ${
-                        statusFilter === st
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-100 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      {st}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Pick Random Problem Strip */}
-          <div className="studio-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center space-x-1.5 font-semibold text-slate-600 dark:text-zinc-300">
-                <Shuffle className="w-3.5 h-3.5 text-indigo-500" />
-                <span>Pick Random Problem:</span>
+            <div className="flex items-center space-x-2">
+              <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                {totalVisibleCount}{' '}
+                <span className="font-normal text-zinc-500">problems</span>
               </span>
               <button
                 type="button"
-                onClick={() => pickRandom('unsolved')}
-                disabled={stats.unsolvedCount === 0}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-900 hover:bg-indigo-500/10 border border-slate-200 dark:border-zinc-800 font-semibold text-slate-800 dark:text-zinc-200 disabled:opacity-40"
+                onClick={pickRandomProblem}
+                title="Pick a random problem"
+                className="p-2 rounded-xl bg-white/90 dark:bg-[#13141c]/90 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-sky-500 transition-colors"
               >
-                Unsolved ({stats.unsolvedCount})
+                <Shuffle className="w-3.5 h-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => pickRandom('starred')}
-                disabled={stats.starredCount === 0}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-900 hover:bg-amber-500/10 border border-slate-200 dark:border-zinc-800 font-semibold text-slate-800 dark:text-zinc-200 disabled:opacity-40"
-              >
-                Starred ({stats.starredCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => pickRandom('any')}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-900 hover:bg-emerald-500/10 border border-slate-200 dark:border-zinc-800 font-semibold text-slate-800 dark:text-zinc-200"
-              >
-                Any ({stats.all.total})
-              </button>
-            </div>
-
-            <div className="flex items-center space-x-1 text-[11px] text-slate-500 dark:text-zinc-400">
-              <Layers className="w-3.5 h-3.5 text-indigo-500" />
-              <span>{modeTab === 'numberwise' ? `${flatProblems.length} shown` : `${visibleCategories.length} categories`}</span>
             </div>
           </div>
 
-          {/* Highlighted Random Problem Card */}
-          {randomPick && (
-            <div className="rounded-2xl p-4 bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-sky-500/10 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3 animate-fade-in">
-              <div className="space-y-0.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 flex items-center space-x-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Random Pick • {randomPick.categoryName}</span>
-                </div>
-                <div className="text-sm font-bold text-slate-900 dark:text-white">
-                  #{randomPick.id}. {randomPick.title}{' '}
-                  <span className={`ml-2 text-xs ${DIFF_STYLES[randomPick.difficulty]}`}>
-                    ({randomPick.difficulty})
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center space-x-2">
-                <a
-                  href={randomPick.leetcodeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+          {/* Expandable Topic Accordions */}
+          <div className="space-y-3">
+            {filteredCategories.map((cat) => {
+              const isExpanded = Boolean(expandedCats[cat.id]);
+              const catDone = cat.visibleProblems.filter((p) => solvedSet.has(p.id)).length;
+              const catTotal = cat.visibleProblems.length;
+              const catRatio = catTotal > 0 ? catDone / catTotal : 0;
+
+              return (
+                <div
+                  key={cat.id}
+                  className="studio-card rounded-2xl overflow-visible border border-zinc-200 dark:border-zinc-800/90"
                 >
-                  <span>Solve on LeetCode</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href={randomPick.youtubeSearchUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold"
-                >
-                  <PlayCircle className="w-3.5 h-3.5" />
-                  <span>YouTube Solution</span>
-                </a>
+                  {/* Accordion Header */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedCats((prev) => ({ ...prev, [cat.id]: !prev[cat.id] }))
+                    }
+                    className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 dark:hover:bg-white/[0.025] transition-colors rounded-2xl"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <span className="w-7 h-7 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center">
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4 text-sky-500" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-zinc-400" />
+                        )}
+                      </span>
+                      <span className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
+                        Topic {cat.order} : {cat.name}
+                      </span>
+                    </div>
+
+                    <div className="relative w-10 h-10 flex items-center justify-center flex-shrink-0">
+                      <svg className="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15"
+                          fill="none"
+                          strokeWidth="2.8"
+                          className="stroke-zinc-200 dark:stroke-zinc-800"
+                        />
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15"
+                          fill="none"
+                          strokeWidth="2.8"
+                          strokeDasharray={`${Math.PI * 30}`}
+                          strokeDashoffset={`${Math.PI * 30 * (1 - catRatio)}`}
+                          strokeLinecap="round"
+                          className="stroke-sky-500 transition-all duration-500"
+                        />
+                      </svg>
+                      <span className="absolute text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
+                        {catDone}/{catTotal}
+                      </span>
+                    </div>
+                  </button>
+
+                  {/* Table: Status | Problem (clicks to LeetCode) | YouTube | Level | Timer | Company | Actions (Note + Star) */}
+                  {isExpanded && (
+                    <div className="border-t border-zinc-200 dark:border-zinc-800/80 overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800/70 bg-slate-50/70 dark:bg-black/25">
+                            <th className="py-2.5 pl-5 pr-2 w-10" />
+                            <th className="py-2.5 px-3">Problem</th>
+                            <th className="py-2.5 px-2 text-center w-16">YouTube</th>
+                            <th className="py-2.5 px-2 text-center w-22">Level</th>
+                            <th className="py-2.5 px-2 text-center w-24">Timer</th>
+                            <th className="py-2.5 px-3 text-center w-40">Company</th>
+                            <th className="py-2.5 pl-2 pr-5 text-center w-24">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60 text-xs">
+                          {cat.visibleProblems.map((p) => {
+                            const isSolved = solvedSet.has(p.id);
+                            const isSaved = starredSet.has(p.id);
+                            const hasNote = Boolean(state.notes[p.id]);
+                            const isTimerRunning = activeTimerId === p.id;
+                            const isHighlighted = randomHighlightId === p.id;
+                            const isPopoverOpen = openCompanyRowId === p.id;
+                            const productCompanies = p.companies.filter((c) => c.type === 'Product');
+                            const serviceCompanies = p.companies.filter((c) => c.type === 'Service');
+
+                            return (
+                              <tr
+                                key={p.id}
+                                className={`transition-colors ${
+                                  isHighlighted
+                                    ? 'bg-sky-500/10'
+                                    : isSolved
+                                      ? 'bg-emerald-500/[0.03]'
+                                      : 'hover:bg-slate-50/80 dark:hover:bg-white/[0.025]'
+                                }`}
+                              >
+                                {/* Green Check Circle */}
+                                <td className="py-3.5 pl-5 pr-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleSolved(p.id)}
+                                    aria-label={`Toggle solved for ${p.title}`}
+                                    className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
+                                      isSolved
+                                        ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/35'
+                                        : 'border-2 border-zinc-300 dark:border-zinc-700 hover:border-emerald-500'
+                                    }`}
+                                  >
+                                    {isSolved && <Check className="w-3 h-3 stroke-[3]" />}
+                                  </button>
+                                </td>
+
+                                {/* Problem Title (opens LeetCode directly) */}
+                                <td className="py-3.5 px-3">
+                                  <a
+                                    href={p.leetcodeUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Open problem on LeetCode (Free)"
+                                    className="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                                  >
+                                    <span className="text-[11px] font-mono text-zinc-400 mr-1.5">
+                                      #{p.id}
+                                    </span>
+                                    {p.title}
+                                  </a>
+                                </td>
+
+                                {/* YouTube Auto-Search */}
+                                <td className="py-3.5 px-2 text-center">
+                                  <a
+                                    href={p.youtubeSearchUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title={`Search YouTube for ${p.title}`}
+                                    className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-rose-500 hover:border-rose-500/40 transition-colors"
+                                  >
+                                    <Youtube className="w-3.5 h-3.5" />
+                                  </a>
+                                </td>
+
+                                {/* Level Pill */}
+                                <td className="py-3.5 px-2 text-center">
+                                  <span
+                                    className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${LEVEL_PILL[p.difficulty]}`}
+                                  >
+                                    {p.difficulty}
+                                  </span>
+                                </td>
+
+                                {/* Timer */}
+                                <td className="py-3.5 px-2 text-center">
+                                  <div className="flex flex-col items-center space-y-1">
+                                    <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+                                      {isTimerRunning
+                                        ? formatTimer(secondsLeft)
+                                        : `${p.timerMinutes}Min`}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => startOrToggleTimer(p)}
+                                      className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition-colors ${
+                                        isTimerRunning
+                                          ? 'bg-rose-500/20 text-rose-500 border border-rose-500/30'
+                                          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25'
+                                      }`}
+                                    >
+                                      {isTimerRunning ? (
+                                        <>
+                                          <Square className="w-2.5 h-2.5 fill-current" />
+                                          <span>Stop</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Play className="w-2.5 h-2.5 fill-current" />
+                                          <span>Start</span>
+                                        </>
+                                      )}
+                                    </button>
+                                  </div>
+                                </td>
+
+                                {/* Company Circles with Inline Product / Service Popover (matching attached image) */}
+                                <td className="py-3.5 px-3 text-center relative">
+                                  <div
+                                    className="inline-flex items-center justify-center relative"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setOpenCompanyRowId(isPopoverOpen ? null : p.id);
+                                    }}
+                                  >
+                                    <button
+                                      type="button"
+                                      title="View Product & Service-based companies"
+                                      className="inline-flex items-center -space-x-1.5 hover:scale-105 transition-transform"
+                                    >
+                                      {p.companies.slice(0, 3).map((c) => (
+                                        <span
+                                          key={c.name}
+                                          className={`w-7 h-7 rounded-full border text-[9px] font-extrabold flex items-center justify-center shadow-sm ${
+                                            COMPANY_COLORS[c.name] || 'bg-white text-slate-700 border-slate-200'
+                                          }`}
+                                        >
+                                          {c.short}
+                                        </span>
+                                      ))}
+                                      {p.companies.length > 3 && (
+                                        <span className="w-7 h-7 rounded-full bg-zinc-900 text-white border border-zinc-600 text-[9px] font-bold flex items-center justify-center shadow-sm">
+                                          +{p.companies.length - 3}
+                                        </span>
+                                      )}
+                                    </button>
+
+                                    {/* Exact Floating Popover matching screenshot (dual-theme) */}
+                                    {isPopoverOpen && (
+                                      <div
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="absolute right-0 top-9 z-40 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-white/95 dark:bg-[#0d1220]/95 border border-slate-200/90 dark:border-white/[0.12] shadow-2xl p-4 text-left space-y-3 backdrop-blur-xl animate-modal-pop"
+                                      >
+                                        {productCompanies.length > 0 && (
+                                          <div className="space-y-2">
+                                            <div className="text-xs font-bold text-slate-900 dark:text-white">
+                                              Product:-
+                                            </div>
+                                            <div className="flex flex-wrap gap-x-3 gap-y-2">
+                                              {productCompanies.map((c) => (
+                                                <div
+                                                  key={c.name}
+                                                  className="inline-flex items-center space-x-1.5 text-[11px] font-medium text-slate-700 dark:text-zinc-200"
+                                                >
+                                                  <span
+                                                    className={`w-5 h-5 rounded-full border text-[8px] font-extrabold flex items-center justify-center ${
+                                                      COMPANY_COLORS[c.name] || 'bg-white text-zinc-800 border-slate-200'
+                                                    }`}
+                                                  >
+                                                    {c.short}
+                                                  </span>
+                                                  <span>{c.name}</span>
+                                                </div>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+
+                                        {serviceCompanies.length > 0 && (
+                                          <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-white/10">
+                                            <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                              Service:-
+                                            </div>
+                                            <div className="flex flex-wrap gap-x-3 gap-y-2">
+                                              {serviceCompanies.map((c) => (
+                                                <div
+                                                  key={c.name}
+                                                  className="inline-flex items-center space-x-1.5 text-[11px] font-medium text-slate-700 dark:text-zinc-200"
+                                                >
+                                                  <span
+                                                    className={`w-5 h-5 rounded-full border text-[8px] font-extrabold flex items-center justify-center ${
+                                                      COMPANY_COLORS[c.name] || 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                    }`}
+                                                  >
+                                                    {c.short}
+                                                  </span>
+                                                  <span>{c.name}</span>
+                                                </div>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+
+                                {/* Actions: Notes + Star together */}
+                                <td className="py-3.5 pl-2 pr-5 text-center">
+                                  <div className="inline-flex items-center space-x-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => openHintNotes(p)}
+                                      title="Pattern hint & personal notes"
+                                      className={`w-7 h-7 rounded-lg border inline-flex items-center justify-center transition-colors ${
+                                        hasNote
+                                          ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-500'
+                                          : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:border-indigo-400 hover:text-indigo-500'
+                                      }`}
+                                    >
+                                      <FileText className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleStarred(p.id)}
+                                      title="Star / save question"
+                                      className={`w-7 h-7 rounded-lg border inline-flex items-center justify-center transition-colors ${
+                                        isSaved
+                                          ? 'border-amber-500/50 bg-amber-500/15 text-amber-500'
+                                          : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:border-amber-400 hover:text-amber-500'
+                                      }`}
+                                    >
+                                      <Star className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {filteredCategories.length === 0 && (
+              <div className="studio-card rounded-2xl p-10 text-center space-y-2">
+                <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                  No problems match your current filters.
+                </p>
                 <button
                   type="button"
-                  onClick={() => setRandomPick(null)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                  onClick={resetAllFilters}
+                  className="text-xs font-semibold text-sky-500 hover:underline"
                 >
-                  <X className="w-4 h-4" />
+                  Reset filters
                 </button>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
-        {/* Right: AlgoMaster-style Progress Summary Card */}
-        <div className="lg:col-span-4 studio-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-slate-900 dark:text-white">Progress</span>
-            <span className="text-sm font-bold text-slate-700 dark:text-zinc-200">
-              {stats.all.done} / {stats.all.total}{' '}
-              <span className="text-xs font-normal text-slate-500 dark:text-zinc-400">solved</span>
-            </span>
-          </div>
+        {/* Right Momentum Sidebar (Problem of the Day removed as requested) */}
+        <div className="xl:col-span-3 space-y-4">
+          <div className="studio-card rounded-2xl p-5 space-y-5">
+            <div className="flex items-start space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center flex-shrink-0">
+                <Sparkles className="w-4 h-4 text-sky-500" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-zinc-900 dark:text-white leading-snug">
+                  You&apos;re building momentum!
+                </h3>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  Every solved question sharpens interview speed.
+                </p>
+              </div>
+            </div>
 
-          <div className="space-y-3">
-            {[
-              { label: 'Easy', data: stats.easy, barClass: 'bg-emerald-500' },
-              { label: 'Medium', data: stats.medium, barClass: 'bg-amber-400' },
-              { label: 'Hard', data: stats.hard, barClass: 'bg-rose-500' },
-            ].map((row) => (
-              <div key={row.label} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-700 dark:text-zinc-200">
-                    {row.label}
-                  </span>
-                  <span className="text-slate-500 dark:text-zinc-400 font-medium">
-                    {row.data.done}/{row.data.total} ({row.data.pct}%)
-                  </span>
-                </div>
-                <div className="h-2 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${row.barClass}`}
-                    style={{ width: `${row.data.pct}%` }}
+            <div className="flex items-center space-x-4">
+              <div className="relative w-24 h-24 flex items-center justify-center flex-shrink-0">
+                <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r={ringRadius}
+                    fill="none"
+                    strokeWidth="8"
+                    className="stroke-zinc-200 dark:stroke-zinc-800"
                   />
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r={ringRadius}
+                    fill="none"
+                    strokeWidth="8"
+                    strokeDasharray={ringCirc}
+                    strokeDashoffset={ringOffset}
+                    strokeLinecap="round"
+                    className="stroke-sky-500 transition-all duration-500"
+                  />
+                </svg>
+                <div className="absolute text-center">
+                  <div className="text-sm font-extrabold text-zinc-900 dark:text-white">
+                    {stats.all.pct}%
+                  </div>
+                  <div className="text-[10px] text-zinc-500">
+                    {stats.all.done}/{stats.all.total}
+                  </div>
                 </div>
               </div>
-            ))}
+
+              <div>
+                <div className="text-sm font-bold text-zinc-900 dark:text-white">
+                  Total progress
+                </div>
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  {stats.all.total - stats.all.done} questions to go
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3 text-[11px]">
+              {[
+                { label: 'Easy', data: stats.easy, color: 'text-sky-500', bar: 'bg-sky-500' },
+                { label: 'Medium', data: stats.medium, color: 'text-amber-500', bar: 'bg-amber-500' },
+                { label: 'Hard', data: stats.hard, color: 'text-rose-500', bar: 'bg-rose-500' },
+              ].map((row) => (
+                <div key={row.label} className="space-y-1">
+                  <div className="flex items-center justify-between font-semibold">
+                    <span className={row.color}>{row.label}</span>
+                    <span className="text-zinc-500 font-mono">
+                      {row.data.done}/{row.data.total} {Math.round(row.data.pct)}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${row.bar} transition-all duration-500`}
+                      style={{ width: `${row.data.pct}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
-            <span>Overall Completion</span>
-            <span className="font-bold text-emerald-600 dark:text-emerald-400">
-              {stats.all.pct}% Done
-            </span>
+          <div className="studio-card rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 rounded-xl bg-sky-500/15 flex items-center justify-center">
+                  <Flame className="w-4 h-4 text-sky-500" />
+                </div>
+                <div>
+                  <div className="text-sm font-extrabold text-zinc-900 dark:text-white">
+                    {currentStreakDays} days
+                  </div>
+                  <div className="text-[10px] text-zinc-500">streak</div>
+                </div>
+              </div>
+              <span className="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 text-zinc-500">
+                {currentMonthLabel}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1 text-center">
+              {weekDays.map((d) => (
+                <div key={d.label} className="space-y-1">
+                  <div className="text-[10px] text-zinc-500 font-semibold">{d.label}</div>
+                  <div
+                    className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[9px] font-bold ${
+                      d.active
+                        ? 'bg-sky-500 text-white'
+                        : d.isToday
+                          ? 'border border-sky-500 text-sky-500'
+                          : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
+                    }`}
+                  >
+                    {d.active ? '✓' : '·'}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Algorithm Hint Banner (when user clicks </> icon on any row) */}
-      {hintProblem && (
-        <div className="studio-card rounded-2xl p-4 border-indigo-500/30 bg-indigo-500/5 flex flex-wrap items-center justify-between gap-3 animate-fade-in">
-          <div className="space-y-0.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Algorithm Hint • #{hintProblem.id}. {hintProblem.title}
-            </div>
-            <p className="text-xs sm:text-sm text-slate-800 dark:text-zinc-200 font-medium">
-              {hintProblem.pattern}
-            </p>
-          </div>
-          <div className="flex items-center space-x-2">
-            <a
-              href={hintProblem.youtubeSearchUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold"
+      {/* Pattern Hint & Personal Notes Modal (portaled to body so it always centers in viewport) */}
+      {hintModalProblem &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setHintModalProblem(null)}
+          >
+            <div
+              className="w-full max-w-md glass-elevated rounded-3xl p-6 space-y-4 shadow-2xl animate-modal-pop"
+              onClick={(e) => e.stopPropagation()}
             >
-              <PlayCircle className="w-3.5 h-3.5" />
-              <span>Watch on YouTube</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => setHintProblem(null)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 dark:hover:text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Main Content Area: Either Flat Number-Wise List OR 18 Category Accordions */}
-      {modeTab === 'numberwise' ? (
-        <div className="studio-card rounded-2xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center space-x-2.5">
-              <ListOrdered className="w-5 h-5 text-indigo-500" />
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                All 150 Problems — Number-Wise
-              </h2>
-            </div>
-            <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
-              Showing {flatProblems.length} problem(s)
-            </span>
-          </div>
-          {flatProblems.length === 0 ? (
-            <div className="p-10 text-center text-xs text-slate-500 dark:text-zinc-400">
-              No problems match your current filters.
-            </div>
-          ) : (
-            renderProblemTable(flatProblems, true)
-          )}
-        </div>
-      ) : visibleCategories.length === 0 ? (
-        <div className="studio-card rounded-2xl p-10 text-center space-y-2">
-          <p className="text-sm font-semibold text-slate-800 dark:text-white">
-            {modeTab === 'starred'
-              ? 'No starred problems or saved notes yet.'
-              : 'No problems match your search or filter criteria.'}
-          </p>
-          <p className="text-xs text-slate-500 dark:text-zinc-400">
-            {modeTab === 'starred'
-              ? 'Click the Star or Note icon on any question to add it to your revision queue.'
-              : 'Try clearing the search query or switching difficulty/status filters.'}
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {visibleCategories.map((cat) => {
-            const isOpen = Boolean(expandedCats[cat.id]);
-            const catTotal =
-              modeTab === 'sprint75'
-                ? cat.problems.filter((p) => sprint75Ids.has(p.id)).length
-                : cat.problems.length;
-            const catDone = cat.problems.filter(
-              (p) => (modeTab !== 'sprint75' || sprint75Ids.has(p.id)) && solvedSet.has(p.id)
-            ).length;
-            const catPct = catTotal > 0 ? Math.round((catDone / catTotal) * 100) : 0;
-
-            return (
-              <div key={cat.id} className="studio-card rounded-2xl overflow-hidden">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                    #{hintModalProblem.id}. {hintModalProblem.title}
+                  </h3>
+                  <p className="text-[11px] text-zinc-500">{hintModalProblem.categoryName}</p>
+                </div>
                 <button
                   type="button"
-                  onClick={() =>
-                    setExpandedCats((prev) => ({ ...prev, [cat.id]: !prev[cat.id] }))
-                  }
-                  className="w-full px-5 py-4 flex items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-zinc-900/50 transition-colors"
+                  aria-label="Close notes modal"
+                  onClick={() => setHintModalProblem(null)}
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-slate-900/5 dark:hover:bg-white/10 transition-colors"
                 >
-                  <div className="flex items-center space-x-3">
-                    <span className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-300">
-                      {isOpen ? (
-                        <ChevronUp className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
-                    </span>
-                    <div className="text-left flex items-center space-x-2">
-                      <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                        {cat.order}.
-                      </span>
-                      <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                        {cat.name}
-                      </h2>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center space-x-3">
-                    <span className="text-xs font-semibold text-slate-600 dark:text-zinc-300">
-                      {catDone} / {catTotal}
-                    </span>
-                    <div className="hidden sm:block w-28 h-2.5 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                        style={{ width: `${catPct}%` }}
-                      />
-                    </div>
-                  </div>
+                  <X className="w-4 h-4" />
                 </button>
-
-                {isOpen && (
-                  <div className="border-t border-slate-200 dark:border-zinc-800">
-                    {renderProblemTable(cat.visibleProblems, false)}
-                  </div>
-                )}
               </div>
-            );
-          })}
-        </div>
-      )}
 
-      {/* Personal Note Editor Modal */}
-      {noteModalProblem && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#12131a] border border-slate-200 dark:border-zinc-800 shadow-2xl p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                  Problem Notes
-                </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                  #{noteModalProblem.id}. {noteModalProblem.title}
-                </h3>
+              <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs text-sky-700 dark:text-sky-300">
+                <span className="font-bold">Core Pattern: </span>
+                {hintModalProblem.pattern}
               </div>
-              <button
-                type="button"
-                onClick={() => setNoteModalProblem(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-800 dark:hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            <textarea
-              rows={5}
-              value={noteDraft}
-              onChange={(e) => setNoteDraft(e.target.value)}
-              placeholder="Write your intuition, time/space complexity, or edge cases to remember..."
-              className="w-full p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
-            />
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                  Personal Notes (saved locally for your account)
+                </label>
+                <textarea
+                  rows={4}
+                  autoFocus
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value)}
+                  placeholder="Write time/space complexity or edge cases you want to remember..."
+                  className="w-full rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-sky-500"
+                />
+              </div>
 
-            <div className="flex items-center justify-end space-x-2">
-              <button
-                type="button"
-                onClick={() => setNoteModalProblem(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 text-xs font-semibold text-slate-600 dark:text-zinc-300"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={saveNote}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
-              >
-                Save Note
-              </button>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHintModalProblem(null)}
+                  className="px-3.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-600 dark:text-zinc-400"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={saveNote}
+                  className="px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold"
+                >
+                  Save Note
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

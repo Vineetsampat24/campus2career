@@ -1,6 +1,8 @@
 import express from 'express';
 import crypto from 'crypto';
 import { protect } from '../middleware/authMiddleware.js';
+import { isMongoConnected } from '../config/db.js';
+import Feedback from '../models/Feedback.js';
 import { dbStore } from '../data/store.js';
 import { getKnowledgeBase, findBestRoleMatch } from '../data/knowledgeBase.js';
 
@@ -591,14 +593,35 @@ function findMentionedSkill(text, skills, learningMap) {
   return null;
 }
 
+const OUT_OF_SCOPE_REPLY =
+  "Sorry, I don't have access or right to answer this. I can only help with Campus2Career topics such as your ATS score, resume building, career roadmaps, DSA practice, courses, certifications, soft skills, and interview preparation.";
+
+const IN_SCOPE_REGEX =
+  /\b(ats|resume|cv|score|scan|checker|builder|pdf|skill|skills|gap|roadmap|streak|progress|milestone|role|job|career|placement|campus|interview|hr|soft|communication|leadership|teamwork|aptitude|quiz|test|assessment|course|courses|cert|certificate|certification|dsa|leetcode|algorithm|array|tree|graph|dp|dynamic programming|linked list|stack|queue|heap|trie|binary search|coding|programming|developer|engineer|fullstack|full-stack|frontend|backend|mern|python|django|fastapi|flask|java|spring|php|laravel|react|node|express|mongodb|sql|mysql|postgres|docker|kubernetes|aws|cloud|devops|cyber|ai|ml|data|analytics|hello|hi|hey|help|thanks|thank you|campus2career|summary|bullet|grammar|portfolio|github|linkedin|project|fresher|salary|internship|learn|study|improve|missing|today|plan|prepare)\b/i;
+
+function isOutOfScopeMessage(text) {
+  const cleaned = String(text || '').trim();
+  if (!cleaned) return true;
+  return !IN_SCOPE_REGEX.test(cleaned);
+}
+
 function buildGroundedChatReply(userMessage, { user, latestScan, assessments, roadmaps }) {
   const msg = userMessage.toLowerCase().trim();
-  const { roles, skills, learningMap } = getKnowledgeBase();
+  const { skills, learningMap } = getKnowledgeBase();
   const activeRoadmap = roadmaps[0] || null;
   const firstName = user?.name?.split(' ')[0] || 'there';
 
   const matchedRole = findBestRoleMatch(userMessage);
   const mentionedSkill = findMentionedSkill(userMessage, skills, learningMap);
+
+  if (isOutOfScopeMessage(userMessage, matchedRole, mentionedSkill)) {
+    return OUT_OF_SCOPE_REPLY;
+  }
+
+  // Greeting shortcut
+  if (/^(hi|hello|hey|good morning|good evening)\b/i.test(msg) && msg.split(/\s+/).length <= 4) {
+    return `Hi ${firstName}! Ask me about your ATS score, resume tips, career roadmap, DSA practice, courses, or any tech role.`;
+  }
 
   // 1. Live Roadmap / Streak / Daily Progress questions
   if (msg.includes('streak') || msg.includes('roadmap') || msg.includes('progress') || msg.includes('today')) {
@@ -709,21 +732,8 @@ function buildGroundedChatReply(userMessage, { user, latestScan, assessments, ro
     );
   }
 
-  // 7. Honest Fallback (never hallucinate outside verified data)
-  const statusLine = latestScan
-    ? `Your latest ATS scan is ${latestScan.roleTitle} (${latestScan.overallScore}/100).`
-    : activeRoadmap
-      ? `Your active roadmap is ${activeRoadmap.roleTitle} (${activeRoadmap.streak || 0}-day streak).`
-      : `You can start by uploading a resume in Resume Checker or picking a goal in AI Roadmap.`;
-
-  return cleanPlainFormatting(
-    `Hi ${firstName}! ${statusLine}\n\n` +
-    `To give you verified answers without guessing, ask me about:\n` +
-    `• Your live ATS score, missing skills, or roadmap streak\n` +
-    `• Required skills for any tech role (e.g. Full Stack MERN, AI/ML, Data Engineer, DevOps)\n` +
-    `• Study topics for a specific skill (e.g. React, Docker, MongoDB, TypeScript)\n` +
-    `• Interview & soft-skills preparation`
-  );
+  // 7. Clear out-of-scope / fallback refusal
+  return OUT_OF_SCOPE_REPLY;
 }
 
 router.post('/chat', protect, async (req, res) => {
@@ -741,11 +751,23 @@ router.post('/chat', protect, async (req, res) => {
     ]);
     const latestScan = analyses[0] || null;
     const activeRoadmap = roadmaps[0] || null;
+    const { skills, learningMap } = getKnowledgeBase();
+    const matchedRoleEarly = findBestRoleMatch(message);
+    const mentionedSkillEarly = findMentionedSkill(message, skills, learningMap);
+
+    // Hard server-side guard: never answer off-topic queries (e.g., physics laws, trivia, recipes)
+    if (isOutOfScopeMessage(message, matchedRoleEarly, mentionedSkillEarly)) {
+      return res.json({
+        success: true,
+        reply: OUT_OF_SCOPE_REPLY,
+        engine: 'scope-guard',
+      });
+    }
 
     const geminiKey = process.env.GEMINI_API_KEY;
     if (geminiKey) {
       try {
-        const matchedRole = findBestRoleMatch(message);
+        const matchedRole = matchedRoleEarly;
         const scanContext = latestScan
           ? `Latest ATS Scan: ${latestScan.roleTitle}, Score ${latestScan.overallScore}/100, Matched: ${(latestScan.skills?.matched || []).join(', ')}, Missing: ${(latestScan.skills?.missing || []).join(', ')}.`
           : 'No ATS scan run yet.';
@@ -768,12 +790,13 @@ router.post('/chat', protect, async (req, res) => {
                   parts: [
                     {
                       text:
-                        `You are a strict, accurate Career Guidance Assistant inside Campus2Career Career Studio.\n` +
+                        `You are a strict, clear Career Guidance Assistant inside Campus2Career Career Studio.\n` +
                         `RULES:\n` +
-                        `1. NEVER invent scores, streaks, statistics, or user history not present in Verified Context.\n` +
-                        `2. NEVER use markdown asterisks (* or **) anywhere in your reply. Use plain text and bullet symbols (•) only.\n` +
-                        `3. If asked for something outside the verified data, state honestly what you don't have.\n` +
-                        `4. Keep answers under 130 words.\n\n` +
+                        `1. You ONLY answer questions about Campus2Career, ATS resume screening, resume building, tech skills, career roadmaps, DSA practice, courses, certifications, soft skills, and job interviews.\n` +
+                        `2. If the user asks ANYTHING outside these topics (science laws like Newton's laws, history, sports, movies, cooking, general trivia, etc.), reply EXACTLY: "${OUT_OF_SCOPE_REPLY}"\n` +
+                        `3. NEVER invent scores, streaks, statistics, or user history not present in Verified Context.\n` +
+                        `4. NEVER use markdown asterisks (* or **) anywhere in your reply. Use plain text and clean bullet symbols (•) only.\n` +
+                        `5. Keep answers clear, well-structured, and under 130 words.\n\n` +
                         `Verified Context:\nUser: ${req.user.name}\n${scanContext}\n${roadmapContext}\n${roleContext}\n` +
                         `Recent conversation: ${JSON.stringify(chatHistory.slice(-4))}\n` +
                         `User question: ${message}`,
@@ -1137,6 +1160,58 @@ router.post('/resumes/ai-assist', protect, async (req, res) => {
     });
   } catch {
     res.status(500).json({ success: false, message: 'AI resume assist failed.' });
+  }
+});
+
+// ==========================================
+// 6. CONTACT & USER FEEDBACK (MongoDB Atlas ONLY)
+// ==========================================
+router.post('/feedback', protect, async (req, res) => {
+  try {
+    const name = String(req.body?.name || req.user?.name || '').trim();
+    const email = String(req.body?.email || req.user?.email || '').trim().toLowerCase();
+    const topic = String(req.body?.topic || 'General Feedback').trim();
+    const message = String(req.body?.message || '').trim();
+
+    if (!name || !email || !message) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email, and message are required.',
+      });
+    }
+
+    if (!isMongoConnected()) {
+      return res.status(503).json({
+        success: false,
+        message: 'MongoDB Atlas is currently disconnected. Feedback could not be saved.',
+      });
+    }
+
+    const saved = await Feedback.create({
+      userId: req.user._id || req.user.id || null,
+      name,
+      email,
+      topic,
+      message,
+    });
+
+    return res.status(201).json({
+      success: true,
+      feedback: {
+        id: saved._id,
+        name: saved.name,
+        email: saved.email,
+        topic: saved.topic,
+        message: saved.message,
+        createdAt: saved.createdAt,
+      },
+    });
+  } catch (err) {
+    console.error('Feedback save error:', err);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to save feedback to MongoDB Atlas.',
+    });
   }
 });
 

@@ -213,10 +213,19 @@ export const dbStore = {
     return false;
   },
 
-  // Assessments & Soft Skills Results
+  // Assessments & Soft Skills Results (keep only latest 6 attempts per user & type)
   async createAssessmentResult(payload) {
+    const KEEP_LIMIT = 6;
     if (isMongoConnected()) {
       const doc = await AssessmentResult.create(payload);
+      const stale = await AssessmentResult.find({ userId: payload.userId, type: payload.type })
+        .sort({ createdAt: -1 })
+        .skip(KEEP_LIMIT)
+        .select('_id')
+        .lean();
+      if (stale.length > 0) {
+        await AssessmentResult.deleteMany({ _id: { $in: stale.map((s) => s._id) } });
+      }
       return doc.toObject();
     }
     const db = readLocalDB();
@@ -224,18 +233,27 @@ export const dbStore = {
     const now = new Date().toISOString();
     const record = { _id: newId, id: newId, ...payload, createdAt: now };
     db.assessments.unshift(record);
+    let keptForPair = 0;
+    db.assessments = db.assessments.filter((a) => {
+      if (String(a.userId) === String(payload.userId) && a.type === payload.type) {
+        keptForPair += 1;
+        return keptForPair <= KEEP_LIMIT;
+      }
+      return true;
+    });
     writeLocalDB(db);
     return record;
   },
 
   async getAssessmentsByUser(userId) {
     if (isMongoConnected()) {
-      return AssessmentResult.find({ userId }).sort({ createdAt: -1 }).limit(30).lean();
+      return AssessmentResult.find({ userId }).sort({ createdAt: -1 }).limit(12).lean();
     }
     const db = readLocalDB();
     return db.assessments
       .filter((a) => String(a.userId) === String(userId))
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 12);
   },
 
   // AI Career Roadmaps & Daily Progress

@@ -91,21 +91,21 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#07070c] text-white overflow-hidden flex items-center justify-center">
+    <div className="relative min-h-screen bg-[#05070d] text-white overflow-hidden flex items-center justify-center">
       {/* Full-Bleed Animated Background Artwork */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <img
           src="/images/auth-hero.jpg"
           alt="Career Studio Backdrop"
-          className="w-full h-full object-cover animate-ken-burns opacity-80"
+          className="w-full h-full object-cover animate-hero-pan opacity-70"
         />
         {/* Layered Gradient Scrim for Crisp Readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06060b]/95 via-[#07070d]/70 to-[#07070d]/85" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06060b] via-transparent to-[#06060b]/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#05070d]/95 via-[#060914]/72 to-[#05070d]/88" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#05070d] via-transparent to-[#05070d]/60" />
 
         {/* Animated Orbital Glows */}
-        <div className="absolute -top-32 left-1/4 w-[420px] h-[420px] rounded-full bg-indigo-500/25 blur-[120px] animate-aurora" />
-        <div className="absolute -bottom-32 right-1/4 w-[380px] h-[380px] rounded-full bg-cyan-500/20 blur-[120px] animate-aurora-delayed" />
+        <div className="absolute -top-32 left-1/4 w-[420px] h-[420px] rounded-full bg-blue-600/20 blur-[140px] animate-aurora" />
+        <div className="absolute -bottom-32 right-1/4 w-[380px] h-[380px] rounded-full bg-cyan-500/18 blur-[140px] animate-aurora-delayed" />
       </div>
 
       {/* Main Content Container */}
@@ -167,7 +167,8 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
 
         {/* Right Floating Glass Auth Card */}
         <div className="lg:col-span-5 flex justify-center lg:justify-end">
-          <div className="w-full max-w-md rounded-3xl bg-[#0c0c14]/80 backdrop-blur-2xl border border-white/15 p-7 sm:p-8 shadow-[0_25px_80px_-15px_rgba(0,0,0,0.85)] space-y-6 animate-fade-in">
+          <div className="relative overflow-hidden w-full max-w-md rounded-3xl bg-[#0a0e1a]/80 backdrop-blur-2xl border border-white/[0.12] p-7 sm:p-8 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] space-y-6 animate-fade-in">
+            <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-cyan-300/50 to-transparent pointer-events-none" />
             {onBack && (
               <button
                 type="button"

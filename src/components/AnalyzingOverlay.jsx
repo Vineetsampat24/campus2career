@@ -33,23 +33,24 @@ export default function AnalyzingOverlay({ isOpen }) {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-sm">
-      <div className="w-full max-w-sm p-7 rounded-2xl studio-card shadow-2xl text-center">
-        <div className="w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mx-auto mb-5 text-indigo-600 dark:text-indigo-400">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 dark:bg-black/75 backdrop-blur-md">
+      <div className="relative overflow-hidden w-full max-w-sm p-7 rounded-3xl glass-elevated shadow-[0_32px_90px_-20px_rgba(0,0,0,0.65)] text-center animate-modal-pop">
+        <div className="absolute top-0 left-8 right-8 h-px hairline-gradient pointer-events-none" />
+        <div className="w-12 h-12 rounded-2xl bg-sky-500/12 dark:bg-cyan-500/15 border border-sky-500/25 dark:border-cyan-400/30 flex items-center justify-center mx-auto mb-5 text-sky-600 dark:text-cyan-400 shadow-lg shadow-cyan-500/10">
           <Loader2 className="w-6 h-6 animate-spin" />
         </div>
 
-        <h3 className="text-base font-bold text-zinc-900 dark:text-white flex items-center justify-center space-x-1.5">
+        <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center justify-center space-x-1.5">
           <span>Running ATS Scan</span>
-          <Sparkles className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+          <Sparkles className="w-4 h-4 text-sky-500 dark:text-cyan-400 animate-pulse" />
         </h3>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 mb-5">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">
           {STAGES[currentStageIndex]}
         </p>
 
-        <div className="w-full bg-zinc-200 dark:bg-zinc-900 rounded-full h-1.5 overflow-hidden border border-zinc-200 dark:border-zinc-800">
+        <div className="w-full bg-slate-200/80 dark:bg-white/[0.07] rounded-full h-1.5 overflow-hidden border border-slate-300/60 dark:border-white/[0.08]">
           <div
-            className="bg-gradient-to-r from-indigo-600 to-violet-500 h-full rounded-full transition-all duration-300"
+            className="bg-gradient-to-r from-sky-500 via-blue-500 to-violet-500 h-full rounded-full transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>

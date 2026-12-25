@@ -7,6 +7,8 @@ import ThemeToggle from './components/ThemeToggle';
 import ServicesView from './components/ServicesView';
 import { AboutView, ContactView } from './components/AboutContactView';
 import Footer from './components/Footer';
+import ScrollProgressBar from './components/ScrollProgressBar';
+import CursorSpotlight from './components/CursorSpotlight';
 import ChatbotWidget from './components/ChatbotWidget';
 import ResumeUpload from './components/ResumeUpload';
 import JobDescriptionInput from './components/JobDescriptionInput';
@@ -173,10 +175,10 @@ function WorkspaceApp() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] flex items-center justify-center">
-        <div className="flex items-center space-x-2.5 text-zinc-500 dark:text-zinc-400 text-sm">
-          <Loader2 className="w-5 h-5 animate-spin text-indigo-500" />
-          <span>Loading workspace...</span>
+      <div className="min-h-screen bg-[#f7f6f2] dark:bg-[#05070d] flex items-center justify-center">
+        <div className="flex items-center space-x-3 px-5 py-3 rounded-2xl studio-card text-slate-600 dark:text-slate-300 text-sm">
+          <Loader2 className="w-5 h-5 animate-spin text-sky-500 dark:text-cyan-400" />
+          <span className="font-medium tracking-tight">Loading workspace...</span>
         </div>
       </div>
     );
@@ -281,9 +283,20 @@ function WorkspaceApp() {
   const showBackArrow = canGoBack || Boolean(analysisResult) || activeView !== 'about';
 
   return (
-    <div className="min-h-screen bg-[#f3f5fa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 flex flex-col transition-colors duration-200">
+    <div className="relative min-h-screen bg-[#f7f6f2] dark:bg-[#05070d] text-[#0f172a] dark:text-zinc-100 flex flex-col transition-colors duration-300 overflow-x-clip">
+      <ScrollProgressBar />
+      <CursorSpotlight />
+      {/* Subtle Ambient Background Motion (Low-intensity for calm internal workspace) */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute -top-40 -left-32 w-[520px] h-[520px] rounded-full bg-sky-400/12 dark:bg-cyan-500/[0.08] blur-[140px] animate-aurora" />
+        <div className="absolute top-[22%] -right-40 w-[480px] h-[480px] rounded-full bg-indigo-400/10 dark:bg-blue-600/[0.09] blur-[150px] animate-aurora-delayed" />
+        <div className="absolute -bottom-44 left-1/3 w-[520px] h-[520px] rounded-full bg-blue-300/10 dark:bg-violet-600/[0.07] blur-[160px] animate-aurora" />
+        <div className="absolute inset-0 bg-dot-grid opacity-[0.35] dark:opacity-[0.28]" />
+      </div>
+
       {/* Top Navbar with Back Arrow, Animated Campus2Career Brand + Theme Toggle */}
-      <header className="sticky top-0 z-30 h-16 border-b border-slate-200/90 dark:border-zinc-800/80 bg-white/95 dark:bg-[#09090b]/85 backdrop-blur-md shadow-sm dark:shadow-none">
+      <header className="sticky top-0 z-30 h-16 glass-nav">
+        <div className="absolute bottom-0 left-0 right-0 h-px hairline-gradient pointer-events-none" />
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Left: Back Arrow + Moving Campus2Career Brand */}
           <div className="flex items-center space-x-2.5 min-w-0">
@@ -293,7 +306,7 @@ function WorkspaceApp() {
                 onClick={handleBackNavigation}
                 title="Go back"
                 aria-label="Go back"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-all flex-shrink-0"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white/80 dark:bg-white/[0.05] hover:bg-white dark:hover:bg-white/[0.1] text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-white/10 shadow-sm transition-all flex-shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -304,22 +317,22 @@ function WorkspaceApp() {
               onClick={() => navigateSPA('about', null)}
               className="flex items-center space-x-2.5 text-left group"
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-amber-500 flex items-center justify-center shadow-md shadow-indigo-600/25 flex-shrink-0 animate-glow-pulse group-hover:scale-105 group-hover:rotate-3 transition-transform duration-300">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 via-blue-600 to-violet-600 flex items-center justify-center shadow-md shadow-blue-500/25 flex-shrink-0 ring-1 ring-white/25 group-hover:scale-105 group-hover:rotate-3 transition-transform duration-300">
                 <FileSearch className="w-4 h-4 text-white" />
               </div>
               <div className="hidden sm:block">
                 <span className="text-[15px] font-extrabold tracking-tight brand-text-moving block leading-tight">
                   Campus2Career
                 </span>
-                <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 tracking-widest uppercase">
-                  CAREER STUDIO
+                <span className="text-[9.5px] font-semibold text-slate-500 dark:text-slate-400 tracking-[0.2em] uppercase">
+                  Career Intelligence
                 </span>
               </div>
             </button>
           </div>
 
           {/* Center Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-1 bg-slate-100 dark:bg-zinc-900/70 p-1 rounded-xl border border-slate-200/90 dark:border-zinc-800">
+          <nav className="hidden md:flex items-center space-x-1 bg-slate-900/[0.04] dark:bg-white/[0.04] backdrop-blur-md p-1 rounded-2xl border border-slate-900/[0.07] dark:border-white/[0.08]">
             {NAV_ITEMS.map((item) => {
               const isActive =
                 activeView === item.id ||
@@ -331,10 +344,10 @@ function WorkspaceApp() {
                   key={item.id}
                   type="button"
                   onClick={() => navigateSPA(item.id, null)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`relative px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
                     isActive
-                      ? 'bg-white dark:bg-zinc-800 text-indigo-600 dark:text-white shadow-sm ring-1 ring-slate-200/80 dark:ring-0'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                      ? 'bg-white dark:bg-white/[0.11] text-sky-700 dark:text-white shadow-[0_2px_10px_-4px_rgba(15,23,42,0.2)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] ring-1 ring-slate-900/[0.06] dark:ring-white/10'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/[0.04]'
                   }`}
                 >
                   {item.label}
@@ -347,11 +360,11 @@ function WorkspaceApp() {
           <div className="flex items-center space-x-2.5">
             <ThemeToggle />
 
-            <div className="hidden sm:flex items-center space-x-2 pl-2 border-l border-zinc-200 dark:border-zinc-800">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-[11px] font-bold text-white">
+            <div className="hidden sm:flex items-center space-x-2 pl-2.5 border-l border-slate-900/10 dark:border-white/10">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-sky-500 via-blue-600 to-violet-600 flex items-center justify-center text-[11px] font-bold text-white ring-1 ring-white/25 shadow-sm">
                 {initials}
               </div>
-              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-200 max-w-[110px] truncate">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[110px] truncate">
                 {user?.name}
               </span>
             </div>
@@ -360,7 +373,7 @@ function WorkspaceApp() {
               type="button"
               onClick={logout}
               title="Sign out"
-              className="p-2 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-rose-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+              className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -368,7 +381,7 @@ function WorkspaceApp() {
             <button
               type="button"
               onClick={() => setMobileNavOpen((o) => !o)}
-              className="md:hidden p-2 rounded-lg text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900"
+              className="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/10"
               aria-label="Toggle navigation"
             >
               {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -378,16 +391,16 @@ function WorkspaceApp() {
 
         {/* Mobile Nav Dropdown */}
         {mobileNavOpen && (
-          <div className="md:hidden border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c10] px-4 py-3 space-y-1">
+          <div className="md:hidden border-b border-slate-900/10 dark:border-white/10 bg-[#f8f7f4]/95 dark:bg-[#090d16]/95 backdrop-blur-xl px-4 py-3 space-y-1 shadow-xl">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => navigateSPA(item.id, null)}
-                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold ${
+                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   activeView === item.id
-                    ? 'bg-indigo-50 dark:bg-zinc-800 text-indigo-600 dark:text-white'
-                    : 'text-zinc-600 dark:text-zinc-400'
+                    ? 'bg-sky-500/10 dark:bg-white/[0.1] text-sky-700 dark:text-white border border-sky-500/20 dark:border-white/10'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -398,7 +411,7 @@ function WorkspaceApp() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
         {/* Subtle Breadcrumb when inside a service */}
         {activeView !== 'about' && (
           <div className="mb-5 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
@@ -490,7 +503,7 @@ function WorkspaceApp() {
                 />
 
                 {/* 5 Organized Resume Audit Section Tabs */}
-                <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.04] backdrop-blur-md border border-slate-900/[0.07] dark:border-white/[0.08] text-xs">
                   {[
                     { id: 'overview', label: 'Skills & Keywords' },
                     {
@@ -510,10 +523,10 @@ function WorkspaceApp() {
                       key={t.id}
                       type="button"
                       onClick={() => setAuditTab(t.id)}
-                      className={`flex-1 min-w-[120px] py-2 px-2.5 rounded-lg font-semibold transition-all inline-flex items-center justify-center space-x-1.5 ${
+                      className={`flex-1 min-w-[120px] py-2 px-2.5 rounded-xl font-semibold transition-all duration-200 inline-flex items-center justify-center space-x-1.5 ${
                         auditTab === t.id
-                          ? 'bg-white dark:bg-zinc-800 text-indigo-600 dark:text-white shadow-sm'
-                          : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-white dark:bg-white/[0.11] text-sky-700 dark:text-white shadow-sm ring-1 ring-slate-900/[0.06] dark:ring-white/10'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       <span className="truncate">{t.label}</span>
@@ -603,7 +616,7 @@ function WorkspaceApp() {
                     type="button"
                     onClick={handleAnalyze}
                     disabled={isAnalyzing}
-                    className="inline-flex items-center justify-center space-x-2 px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition-all disabled:opacity-50"
+                    className="inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-xl btn-primary-glow text-white text-xs font-semibold disabled:opacity-50"
                   >
                     <Cpu className="w-3.5 h-3.5" />
                     <span>Run ATS Scan</span>
@@ -647,7 +660,7 @@ function WorkspaceApp() {
       />
 
       {toast && (
-        <div className="fixed bottom-5 left-5 z-50 flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#141418] border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-800 dark:text-zinc-200 shadow-2xl animate-fade-in">
+        <div className="fixed bottom-5 left-5 z-50 flex items-center space-x-2.5 px-4 py-2.5 rounded-2xl studio-card text-xs font-medium text-slate-800 dark:text-slate-100 shadow-2xl animate-fade-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-500 dark:text-emerald-400 flex-shrink-0" />
           <span>{toast}</span>
         </div>

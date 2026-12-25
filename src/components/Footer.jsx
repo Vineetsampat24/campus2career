@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileSearch, Sparkles, ArrowUpRight, Compass, CheckCircle2 } from 'lucide-react';
+import { FileSearch, Sparkles, ArrowUpRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 export default function Footer({ onNavigate }) {
   const year = new Date().getFullYear();
@@ -16,17 +16,17 @@ export default function Footer({ onNavigate }) {
     { id: 'courses', label: 'Courses & Certifications' },
     { id: 'assessment', label: 'Role Assessments' },
     { id: 'softskills', label: 'Aptitude & Soft Skills' },
+    { id: 'dsa', label: 'DSA Practice Sheet' },
   ];
 
-  const discoverLinks = [
-    { id: 'dsa', label: 'DSA Practice Sheet' },
+  const exploreLinks = [
     { id: 'contact', label: 'Contact & Feedback' },
   ];
 
   return (
-    <footer className="mt-16 relative border-t border-slate-200/90 dark:border-white/10 bg-white/95 dark:bg-[#09090f]/95 backdrop-blur-xl">
+    <footer className="mt-16 relative z-10 border-t border-slate-900/[0.08] dark:border-white/[0.08] bg-[#f8f7f3]/80 dark:bg-[#060911]/85 backdrop-blur-2xl">
       {/* Subtle Top Gradient Accent Line */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
+      <div className="h-px w-full hairline-gradient" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
@@ -51,7 +51,7 @@ export default function Footer({ onNavigate }) {
             </button>
 
             <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-sm">
-              Your structured companion for ATS resume screening, AI-assisted resume building, daily career roadmaps, free certifications, and technical + soft-skill mastery.
+              Your structured companion for ATS resume screening, AI-assisted resume building, daily career roadmaps, free &amp; paid certifications, and technical + soft-skill mastery.
             </p>
 
             <div className="flex flex-wrap gap-2 pt-1">
@@ -60,19 +60,19 @@ export default function Footer({ onNavigate }) {
                 <span>Guided Career Intelligence</span>
               </span>
               <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                <CheckCircle2 className="w-3 h-3" />
-                <span>157+ Career Paths</span>
+                <ShieldCheck className="w-3 h-3" />
+                <span>Encrypted &amp; Private</span>
               </span>
             </div>
           </div>
 
-          {/* 3 Balanced Navigation Columns */}
+          {/* 3 Cleanly Grouped Non-Repeated Navigation Columns */}
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div className="space-y-3">
               <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                 Workspace
               </div>
-              <ul className="space-y-2">
+              <ul className="space-y-2.5">
                 {workspaceLinks.map((link) => (
                   <li key={link.id}>
                     <button
@@ -92,7 +92,7 @@ export default function Footer({ onNavigate }) {
               <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                 Learn &amp; Practice
               </div>
-              <ul className="space-y-2">
+              <ul className="space-y-2.5">
                 {practiceLinks.map((link) => (
                   <li key={link.id}>
                     <button
@@ -112,8 +112,8 @@ export default function Footer({ onNavigate }) {
               <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                 Explore &amp; Support
               </div>
-              <ul className="space-y-2">
-                {discoverLinks.map((link) => (
+              <ul className="space-y-2.5">
+                {exploreLinks.map((link) => (
                   <li key={link.id}>
                     <button
                       type="button"
@@ -126,14 +126,6 @@ export default function Footer({ onNavigate }) {
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                onClick={() => onNavigate && onNavigate('roadmap')}
-                className="mt-2 inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold shadow-sm transition-colors"
-              >
-                <Compass className="w-3.5 h-3.5" />
-                <span>Launch Roadmap</span>
-              </button>
             </div>
           </div>
         </div>
@@ -142,7 +134,7 @@ export default function Footer({ onNavigate }) {
         <div className="mt-10 pt-6 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
           <p>© {year} Campus2Career. Designed for clarity, daily momentum, and career growth.</p>
           <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
-            ATS Resume Audit • AI Career Roadmap • Free Certifications &amp; Assessments
+            ATS Resume Audit • AI Career Roadmap • Free &amp; Paid Certifications
           </p>
         </div>
       </div>

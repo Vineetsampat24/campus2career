@@ -18,11 +18,13 @@ import {
 } from 'lucide-react';
 import AnimatedCounter from './AnimatedCounter';
 import Footer from './Footer';
+import ScrollProgressBar from './ScrollProgressBar';
+import AmbientNetworkSvg from './AmbientNetworkSvg';
 
 const SPOTLIGHT_SLIDES = [
   {
     id: 'checker',
-    tag: '5-Pillar ATS Screener',
+    tag: 'Smart ATS Screener',
     headlineTop: 'Screen your resume.',
     headlineAccent: 'Fix every gap fast.',
     accentClass: 'from-cyan-300 via-sky-400 to-indigo-400',
@@ -33,13 +35,13 @@ const SPOTLIGHT_SLIDES = [
   },
   {
     id: 'dsa',
-    tag: '150 DSA Practice Sheet',
+    tag: 'Guided DSA Practice',
     headlineTop: 'Master patterns.',
     headlineAccent: 'Crack tech rounds.',
     accentClass: 'from-emerald-300 via-teal-300 to-cyan-400',
     badgeClass: 'text-emerald-300 border-emerald-400/30 bg-emerald-500/10',
     barClass: 'from-emerald-400 to-teal-400',
-    desc: 'Practice 150 curated LeetCode problems organized number-wise across 18 patterns with instant LeetCode links and YouTube search.',
+    desc: 'Practice curated coding interview problems organized across core patterns with direct LeetCode links and YouTube walkthrough search.',
     cta: 'Start DSA Practice',
   },
   {
@@ -67,8 +69,8 @@ const SPOTLIGHT_SLIDES = [
 ];
 
 const MARQUEE_ITEMS = [
-  '5-Pillar ATS & Grammar Audit',
-  '150 Number-Wise DSA Problems',
+  'Smart ATS & Grammar Audit',
+  'Pattern-Wise DSA Practice',
   'Smart AI Resume Builder',
   'Classic & Modern Vector PDFs',
   'Fresh 30-Day AI Career Roadmaps',
@@ -80,6 +82,7 @@ const MARQUEE_ITEMS = [
 export default function LandingPage({ onOpenAuth }) {
   const [slideIdx, setSlideIdx] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [spot, setSpot] = useState({ x: 65, y: 45, active: false });
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -92,12 +95,18 @@ export default function LandingPage({ onOpenAuth }) {
 
   const handleHeroMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    const nx = px - 0.5;
+    const ny = py - 0.5;
     setTilt({ x: -ny * 12, y: nx * 14 });
+    setSpot({ x: px * 100, y: py * 100, active: true });
   };
 
-  const resetTilt = () => setTilt({ x: 0, y: 0 });
+  const resetTilt = () => {
+    setTilt({ x: 0, y: 0 });
+    setSpot((prev) => ({ ...prev, active: false }));
+  };
 
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
@@ -107,15 +116,15 @@ export default function LandingPage({ onOpenAuth }) {
   const features = [
     {
       icon: FileSearch,
-      title: '5-Pillar ATS & Quality Checker',
+      title: 'Smart ATS & Quality Checker',
       desc: 'Audits skills, keywords, spacing, bullet verbs, and domain-whitelisted grammar via PDF, DOCX, or Camera OCR.',
       accent: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/25',
       glow: 'hover:border-cyan-400/50 hover:shadow-[0_20px_50px_-15px_rgba(34,211,238,0.28)]',
     },
     {
       icon: Code2,
-      title: '150-Problem DSA Practice Sheet',
-      desc: 'Number-wise curated LeetCode sheet across 18 core patterns with direct problem links, YouTube solutions & notes.',
+      title: 'Curated DSA Practice Sheet',
+      desc: 'Pattern-wise coding interview sheet with direct problem links, YouTube solution search, timers & notes.',
       accent: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/25',
       glow: 'hover:border-emerald-400/50 hover:shadow-[0_20px_50px_-15px_rgba(16,185,129,0.28)]',
     },
@@ -151,6 +160,7 @@ export default function LandingPage({ onOpenAuth }) {
 
   return (
     <div className="min-h-screen bg-[#05050a] text-white flex flex-col selection:bg-cyan-400/30 selection:text-cyan-100 overflow-x-hidden">
+      <ScrollProgressBar />
       {/* Global Ambient Aurora Canvas */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full bg-indigo-600/20 blur-[140px] animate-aurora" />
@@ -220,8 +230,20 @@ export default function LandingPage({ onOpenAuth }) {
         <div
           onMouseMove={handleHeroMouseMove}
           onMouseLeave={resetTilt}
-          className="max-w-7xl mx-auto relative overflow-hidden rounded-[30px] border border-white/15 bg-gradient-to-br from-[#0b0b16] via-[#090913] to-[#070b14] shadow-[0_35px_100px_-25px_rgba(79,70,229,0.45)] min-h-[570px] lg:min-h-[615px] flex flex-col justify-between p-7 sm:p-12 lg:p-14"
+          className="max-w-7xl mx-auto relative overflow-hidden rounded-[30px] border border-white/[0.12] bg-gradient-to-br from-[#070a14] via-[#060912] to-[#050811] shadow-[0_40px_110px_-30px_rgba(34,211,238,0.28)] min-h-[570px] lg:min-h-[615px] flex flex-col justify-between p-7 sm:p-12 lg:p-14"
         >
+          {/* Delicate top specular edge */}
+          <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-cyan-300/45 to-transparent pointer-events-none z-20" />
+
+          {/* Cursor-following subtle radial spotlight (desktop hover) */}
+          <div
+            className="hidden lg:block absolute inset-0 pointer-events-none z-[1] transition-opacity duration-500"
+            style={{
+              opacity: spot.active ? 1 : 0.35,
+              background: `radial-gradient(520px circle at ${spot.x}% ${spot.y}%, rgba(34, 211, 238, 0.13), rgba(99, 102, 241, 0.06) 40%, transparent 72%)`,
+            }}
+          />
+
           {/* Animated Backdrop & Luminous Mesh */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <img
@@ -230,12 +252,12 @@ export default function LandingPage({ onOpenAuth }) {
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="w-full h-full object-cover opacity-40 animate-ken-burns"
+              className="w-full h-full object-cover opacity-35 animate-hero-pan"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#06060e] via-[#090918]/85 to-[#060b16]/60" />
-            <div className="absolute inset-0 bg-dot-grid opacity-35" />
-            <div className="absolute -top-28 right-1/4 w-[420px] h-[420px] rounded-full bg-violet-600/25 blur-[130px] animate-aurora" />
-            <div className="absolute -bottom-28 left-1/4 w-[380px] h-[380px] rounded-full bg-cyan-500/20 blur-[130px] animate-aurora-delayed" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#05070e] via-[#060a16]/85 to-[#050914]/55" />
+            <div className="absolute inset-0 bg-dot-grid opacity-30" />
+            <div className="absolute -top-28 right-1/4 w-[420px] h-[420px] rounded-full bg-violet-600/20 blur-[140px] animate-aurora" />
+            <div className="absolute -bottom-28 left-1/4 w-[380px] h-[380px] rounded-full bg-cyan-500/20 blur-[140px] animate-aurora-delayed" />
           </div>
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center my-auto py-4">
@@ -290,18 +312,16 @@ export default function LandingPage({ onOpenAuth }) {
                   <Brain className="w-3.5 h-3.5 text-cyan-400" />
                   <span>Deterministic ATS + Smart AI</span>
                 </span>
-                <span className="inline-flex items-center space-x-1.5">
-                  <Code2 className="w-3.5 h-3.5 text-fuchsia-400" />
-                  <span>150 Curated DSA Questions</span>
-                </span>
               </div>
             </div>
 
-            {/* Right Interactive 3D Cube + Orbital Neon Rings */}
-            <div className="lg:col-span-6 flex flex-col items-center justify-center py-6">
+            {/* Right Interactive 3D Cube + Orbital Rings + AI Network Visual */}
+            <div className="lg:col-span-6 flex flex-col items-center justify-center py-6 relative">
+              <AmbientNetworkSvg className="absolute -inset-x-10 -inset-y-6 w-[125%] h-[120%] opacity-65 pointer-events-none" />
+
               <div
                 style={{ perspective: '1150px' }}
-                className="relative w-[290px] h-[290px] scale-90 sm:scale-100 flex items-center justify-center"
+                className="relative z-10 w-[290px] h-[290px] scale-90 sm:scale-100 flex items-center justify-center"
               >
                 {/* Orbital Dashed Rings */}
                 <div className="absolute -inset-10 rounded-full border border-dashed border-cyan-400/25 animate-ring-slow pointer-events-none" />
@@ -324,7 +344,7 @@ export default function LandingPage({ onOpenAuth }) {
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">
-                          5-Pillar ATS
+                          Smart ATS Audit
                         </span>
                         <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-extrabold">
                           94% Match
@@ -355,7 +375,7 @@ export default function LandingPage({ onOpenAuth }) {
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
-                          DSA Sheet 150
+                          DSA Practice
                         </span>
                         <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-extrabold">
                           <Code2 className="w-3 h-3" />
@@ -566,7 +586,7 @@ export default function LandingPage({ onOpenAuth }) {
                 <span>ONE UNIFIED WORKSPACE</span>
               </div>
               <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
-                <strong className="text-white">Campus2Career</strong> helps students, graduates, and job seekers replace guesswork with structure—uniting accurate resume diagnostics, AI-assisted PDF authoring, fresh daily skill roadmaps, and 150 curated DSA questions in one calm workspace.
+                <strong className="text-white">Campus2Career</strong> helps students, graduates, and job seekers replace guesswork with structure—uniting accurate resume diagnostics, AI-assisted PDF authoring, fresh daily skill roadmaps, and curated interview practice in one calm workspace.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
@@ -593,9 +613,8 @@ export default function LandingPage({ onOpenAuth }) {
       {/* SECTION 3: Animated Impact Stats + Glowing Bento Feature Grid */}
       <section id="features-grid" className="relative z-10 py-16 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto space-y-14">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
             {[
-              { target: 150, suffix: '', label: 'Curated DSA Sheet Problems' },
               { target: 65, suffix: '+', label: 'Questions Per Career Role' },
               { target: 440, suffix: '+', label: 'Aptitude, Grammar & Soft Qs' },
             ].map((st, idx) => (
@@ -677,7 +696,7 @@ export default function LandingPage({ onOpenAuth }) {
                 {
                   step: '01',
                   title: 'Screen & Diagnose Resume',
-                  desc: 'Upload PDF/DOCX or Camera OCR to audit skills, layout, bullets, and grammar across 5 pillars.',
+                  desc: 'Upload PDF/DOCX or Camera OCR to audit skills, layout, bullets, and grammar in seconds.',
                 },
                 {
                   step: '02',
@@ -692,7 +711,7 @@ export default function LandingPage({ onOpenAuth }) {
                 {
                   step: '04',
                   title: 'Crack DSA & Quizzes',
-                  desc: 'Solve 150 number-wise LeetCode questions with YouTube solutions and 440+ interview assessments.',
+                  desc: 'Solve curated LeetCode questions with YouTube walkthroughs and 440+ interview assessments.',
                 },
               ].map((st) => (
                 <div

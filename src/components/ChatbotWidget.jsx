@@ -9,6 +9,12 @@ const STARTER_PROMPTS = [
   'Tips for HR & soft-skill interviews',
 ];
 
+const OUT_OF_SCOPE_REPLY =
+  "Sorry, I don't have access or right to answer this. I can only help with Campus2Career topics such as your ATS score, resume building, career roadmaps, DSA practice, courses, certifications, soft skills, and interview preparation.";
+
+const IN_SCOPE_REGEX =
+  /\b(ats|resume|cv|score|scan|checker|builder|pdf|skill|skills|gap|roadmap|streak|progress|milestone|role|job|career|placement|campus|interview|hr|soft|communication|leadership|teamwork|aptitude|quiz|test|assessment|course|courses|cert|certificate|certification|dsa|leetcode|algorithm|array|tree|graph|dp|dynamic programming|linked list|stack|queue|heap|trie|binary search|coding|programming|developer|engineer|fullstack|full-stack|frontend|backend|mern|python|django|fastapi|flask|java|spring|php|laravel|react|node|express|mongodb|sql|mysql|postgres|docker|kubernetes|aws|cloud|devops|cyber|ai|ml|data|analytics|hello|hi|hey|help|thanks|thank you|campus2career|summary|bullet|grammar|portfolio|github|linkedin|project|fresher|salary|internship|learn|study|improve|missing|today|plan|prepare)\b/i;
+
 function formatCleanLines(text) {
   return String(text || '')
     .replace(/\*\*(.*?)\*\*/g, '$1')
@@ -71,6 +77,13 @@ export default function ChatbotWidget({ userName }) {
     if (!customText) setInput('');
     const nextMessages = [...messages, { role: 'user', text }];
     setMessages(nextMessages);
+
+    // Instant client-side scope guard for out-of-topic queries
+    if (!IN_SCOPE_REGEX.test(text)) {
+      streamReplyRealTime(OUT_OF_SCOPE_REPLY);
+      return;
+    }
+
     setSending(true);
 
     try {
@@ -95,21 +108,25 @@ export default function ChatbotWidget({ userName }) {
   return (
     <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end">
       {isOpen && (
-        <div className="mb-3 w-[340px] sm:w-[390px] h-[500px] studio-card rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+        <div className="mb-3 w-[340px] max-w-[calc(100vw-2.5rem)] sm:w-[392px] h-[510px] max-h-[calc(100vh-7rem)] rounded-3xl glass-elevated shadow-[0_32px_90px_-20px_rgba(0,0,0,0.55)] dark:shadow-[0_32px_90px_-20px_rgba(0,0,0,0.88)] border border-slate-900/10 dark:border-white/[0.12] flex flex-col overflow-hidden animate-modal-pop">
           {/* Header */}
-          <div className="px-4 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
-            <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
+          <div className="relative px-4 py-3.5 bg-gradient-to-r from-sky-600 via-blue-600 to-violet-600 text-white flex items-center justify-between overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent animate-glass-sheen pointer-events-none" />
+            <div className="relative z-10 flex items-center space-x-2.5">
+              <div className="w-8 h-8 rounded-xl bg-white/15 backdrop-blur-md ring-1 ring-white/25 flex items-center justify-center">
                 <Bot className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-xs font-bold leading-none">AI Career Assistant</h3>
+                <h3 className="text-xs font-bold leading-none flex items-center space-x-1.5">
+                  <span>AI Career Assistant</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                </h3>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="p-1.5 rounded-lg hover:bg-white/15 transition-colors"
+              className="relative z-10 p-1.5 rounded-xl hover:bg-white/15 transition-colors"
               aria-label="Close chatbot"
             >
               <X className="w-4 h-4" />
@@ -119,7 +136,7 @@ export default function ChatbotWidget({ userName }) {
           {/* Messages */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto p-4 space-y-3 bg-zinc-50/70 dark:bg-[#0b0b0f]"
+            className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#f7f6f2]/80 dark:bg-[#070a13]/90"
           >
             {messages.map((m, idx) => (
               <div
@@ -129,8 +146,8 @@ export default function ChatbotWidget({ userName }) {
                 <div
                   className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                     m.role === 'user'
-                      ? 'bg-indigo-600 text-white rounded-br-sm'
-                      : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 rounded-bl-sm shadow-sm'
+                      ? 'bg-gradient-to-br from-sky-600 to-blue-600 text-white rounded-br-sm shadow-sm shadow-blue-600/20'
+                      : 'bg-white/95 dark:bg-[#101625] text-slate-800 dark:text-slate-100 border border-slate-900/[0.08] dark:border-white/[0.09] rounded-bl-sm shadow-sm'
                   }`}
                 >
                   {formatCleanLines(m.text)}
@@ -140,17 +157,17 @@ export default function ChatbotWidget({ userName }) {
 
             {streamingText && (
               <div className="flex justify-start">
-                <div className="max-w-[86%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+                <div className="max-w-[86%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line bg-white/95 dark:bg-[#101625] text-slate-800 dark:text-slate-100 border border-slate-900/[0.08] dark:border-white/[0.09] shadow-sm">
                   {streamingText}
-                  <span className="inline-block w-1.5 h-3.5 bg-indigo-500 ml-0.5 animate-pulse align-middle" />
+                  <span className="inline-block w-1.5 h-3.5 bg-sky-500 dark:bg-cyan-400 ml-0.5 animate-pulse align-middle" />
                 </div>
               </div>
             )}
 
             {sending && (
               <div className="flex justify-start">
-                <div className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 flex items-center space-x-2">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-500" />
+                <div className="px-3.5 py-2.5 rounded-2xl bg-white/95 dark:bg-[#101625] border border-slate-900/[0.08] dark:border-white/[0.09] text-xs text-slate-500 dark:text-slate-400 flex items-center space-x-2">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-500 dark:text-cyan-400" />
                   <span>Checking your live career data...</span>
                 </div>
               </div>
@@ -158,7 +175,7 @@ export default function ChatbotWidget({ userName }) {
 
             {messages.length <= 2 && !sending && !streamingText && (
               <div className="pt-2 space-y-1.5">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                   Quick questions
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -167,7 +184,7 @@ export default function ChatbotWidget({ userName }) {
                       key={q}
                       type="button"
                       onClick={() => handleSend(q)}
-                      className="text-left px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 hover:bg-indigo-50 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-700 dark:text-zinc-300 transition-colors"
+                      className="text-left px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-white/[0.05] hover:bg-sky-50 dark:hover:bg-white/[0.1] border border-slate-900/[0.08] dark:border-white/[0.09] text-[11px] text-slate-700 dark:text-slate-200 transition-colors"
                     >
                       {q}
                     </button>
@@ -183,19 +200,19 @@ export default function ChatbotWidget({ userName }) {
               e.preventDefault();
               handleSend();
             }}
-            className="p-3 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111115] flex items-center space-x-2"
+            className="p-3 border-t border-slate-900/[0.08] dark:border-white/[0.08] bg-white/90 dark:bg-[#0b101d]/95 backdrop-blur-xl flex items-center space-x-2"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about your score, roadmap, or roles..."
-              className="flex-1 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-indigo-500"
+              className="flex-1 input-premium rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
             />
             <button
               type="submit"
               disabled={!input.trim() || sending || Boolean(streamingText)}
-              className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50 transition-colors"
+              className="p-2 rounded-xl btn-primary-glow text-white disabled:opacity-50"
               aria-label="Send message"
             >
               <Send className="w-4 h-4" />
@@ -207,13 +224,13 @@ export default function ChatbotWidget({ userName }) {
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}
-        className="group flex items-center space-x-2.5 pl-4 pr-3 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-xl shadow-indigo-600/30 transition-all hover:scale-[1.03]"
+        className="group relative overflow-hidden flex items-center space-x-2.5 pl-4 pr-3 py-2.5 rounded-full btn-primary-glow text-white"
       >
-        <Sparkles className="w-4 h-4 text-amber-300" />
+        <Sparkles className="w-4 h-4 text-cyan-200" />
         <span className="text-xs font-semibold hidden sm:inline">
           {isOpen ? 'Close Assistant' : 'AI Career Chat'}
         </span>
-        <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">
+        <span className="w-7 h-7 rounded-full bg-white/15 ring-1 ring-white/25 flex items-center justify-center">
           <MessageCircle className="w-4 h-4" />
         </span>
       </button>

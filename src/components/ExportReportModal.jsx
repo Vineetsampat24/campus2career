@@ -48,25 +48,27 @@ ${(recommendations || []).map((r, i) => `${i + 1}. [${r.category}] ${r.title}\n 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-sm">
-      <div className="w-full max-w-xl max-h-[88vh] overflow-y-auto studio-card rounded-2xl p-6 text-left shadow-2xl">
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 dark:bg-black/75 backdrop-blur-md">
+      <div className="w-full max-w-xl max-h-[88vh] overflow-y-auto glass-elevated rounded-3xl p-6 text-left shadow-2xl animate-modal-pop">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <div className="w-9 h-9 rounded-xl bg-sky-500/10 dark:bg-cyan-500/10 border border-sky-500/20 dark:border-cyan-400/25 flex items-center justify-center text-sky-600 dark:text-cyan-400">
               <FileText className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 ATS Audit Summary
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Target: {roleTitle || 'General Analysis'}
               </p>
             </div>
           </div>
           <button
+            type="button"
+            aria-label="Close report modal"
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-zinc-900 dark:hover:text-white rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

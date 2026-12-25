@@ -15,8 +15,11 @@ import {
   Map as MapIcon,
   ClipboardCheck,
   Layers,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
 import AnimatedCounter from './AnimatedCounter';
+import { submitFeedback } from '../services/api';
 
 export function AboutView({ userName, onNavigate }) {
   const firstName = (userName || 'there').split(' ')[0];
@@ -106,12 +109,24 @@ export function AboutView({ userName, onNavigate }) {
 
   return (
     <div className="space-y-12">
-      {/* Ultra-Modern Animated Hero Section (Crisp White Editorial Light Mode + Deep Dark Mode) */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-zinc-800/80 bg-white dark:bg-gradient-to-br dark:from-slate-950 dark:via-[#161232] dark:to-[#091326] text-slate-900 dark:text-white p-7 sm:p-11 lg:p-14 shadow-lg shadow-slate-200/70 dark:shadow-2xl animate-fade-up">
-        {/* Ambient Moving Glow Orbs & Grid */}
-        <div className="absolute -top-28 -right-24 w-[420px] h-[420px] bg-indigo-200/35 dark:bg-indigo-500/25 rounded-full blur-3xl animate-pulse pointer-events-none" />
-        <div className="absolute -bottom-28 -left-24 w-[380px] h-[380px] bg-sky-200/35 dark:bg-amber-500/15 rounded-full blur-3xl animate-pulse pointer-events-none" />
-        <div className="absolute inset-0 bg-dot-grid opacity-30 pointer-events-none" />
+      {/* Classy Blurred-Backdrop Animated Hero Section */}
+      <section className="relative overflow-hidden rounded-3xl border border-slate-900/[0.08] dark:border-white/[0.1] bg-white/90 dark:bg-[#080c18] text-slate-900 dark:text-white p-7 sm:p-11 lg:p-14 shadow-[0_24px_70px_-28px_rgba(15,23,42,0.16)] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)] animate-fade-up">
+        <div className="absolute top-0 left-8 right-8 h-px hairline-gradient pointer-events-none z-20" />
+        {/* Blurred Atmospheric Hero Image with Slow Continuous Pan */}
+        <img
+          src="/images/landing-3d-hero.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover blur-[6px] opacity-[0.14] dark:opacity-30 animate-hero-pan pointer-events-none select-none"
+        />
+        {/* Frosted Contrast Scrim */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#faf9f6]/92 via-white/82 to-sky-50/75 dark:from-[#060914]/90 dark:via-[#0a1122]/80 dark:to-[#070b18]/90 pointer-events-none" />
+        {/* Continuous Aurora Drift Orbs */}
+        <div className="absolute -top-28 -right-24 w-[420px] h-[420px] bg-sky-300/20 dark:bg-cyan-500/18 rounded-full blur-3xl animate-aurora pointer-events-none" />
+        <div className="absolute -bottom-28 -left-24 w-[380px] h-[380px] bg-blue-300/20 dark:bg-violet-600/15 rounded-full blur-3xl animate-aurora-delayed pointer-events-none" />
+        {/* Subtle Slow Rotating Orbital Ring */}
+        <div className="absolute -right-24 -bottom-24 w-72 h-72 rounded-full border border-sky-500/15 dark:border-cyan-400/15 border-dashed animate-ring-slow pointer-events-none" />
+        <div className="absolute inset-0 bg-dot-grid opacity-25 pointer-events-none" />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
@@ -153,12 +168,12 @@ export function AboutView({ userName, onNavigate }) {
                 <button
                   type="button"
                   onClick={() => onNavigate('services')}
-                  className="relative overflow-hidden inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md shadow-indigo-600/20 transition-all hover:scale-[1.03] group"
+                  className="relative overflow-hidden inline-flex items-center space-x-2 px-6 py-3 rounded-xl btn-primary-glow text-white text-xs sm:text-sm font-bold tracking-wide group"
                 >
                   <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-shimmer pointer-events-none" />
-                  <Layers className="w-4 h-4" />
-                  <span>Explore All Services</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <Layers className="w-4 h-4 relative z-10" />
+                  <span className="relative z-10">Explore All Services</span>
+                  <ArrowRight className="w-4 h-4 relative z-10 group-hover:translate-x-1 transition-transform" />
                 </button>
 
                 <button
@@ -372,6 +387,8 @@ export function AboutView({ userName, onNavigate }) {
 
 export function ContactView({ user }) {
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const [form, setForm] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -379,10 +396,28 @@ export function ContactView({ user }) {
     message: '',
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.message.trim()) return;
-    setSent(true);
+    setError('');
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      setError('Please fill in your name, email, and message.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await submitFeedback({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        topic: form.topic,
+        message: form.message.trim(),
+      });
+      setSent(true);
+    } catch (err) {
+      setError(err.message || 'Could not save your feedback right now. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -424,6 +459,12 @@ export function ContactView({ user }) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="flex items-start space-x-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-700 dark:text-rose-300">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
@@ -481,10 +522,20 @@ export function ContactView({ user }) {
 
             <button
               type="submit"
-              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20"
+              disabled={submitting}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl btn-primary-glow text-white text-xs font-semibold disabled:opacity-60"
             >
-              <Send className="w-3.5 h-3.5" />
-              <span>Submit Feedback</span>
+              {submitting ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Submitting...</span>
+                </>
+              ) : (
+                <>
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Submit Feedback</span>
+                </>
+              )}
             </button>
           </form>
         )}

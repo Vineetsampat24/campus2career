@@ -88,14 +88,14 @@ export default function ResumeUpload({
           </p>
         </div>
 
-        <div className="flex items-center bg-zinc-100 dark:bg-zinc-900 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs">
+        <div className="flex items-center bg-slate-900/[0.04] dark:bg-white/[0.04] p-1 rounded-xl border border-slate-900/[0.07] dark:border-white/[0.08] text-xs">
           <button
             type="button"
             onClick={() => setMode('upload')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-all flex items-center space-x-1.5 ${
+            className={`px-2.5 py-1 rounded-lg font-medium transition-all flex items-center space-x-1.5 ${
               mode === 'upload'
-                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
-                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                ? 'bg-white dark:bg-white/[0.12] text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <UploadCloud className="w-3.5 h-3.5" />
@@ -104,10 +104,10 @@ export default function ResumeUpload({
           <button
             type="button"
             onClick={() => setMode('paste')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-all flex items-center space-x-1.5 ${
+            className={`px-2.5 py-1 rounded-lg font-medium transition-all flex items-center space-x-1.5 ${
               mode === 'paste'
-                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
-                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                ? 'bg-white dark:bg-white/[0.12] text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Edit3 className="w-3.5 h-3.5" />
@@ -116,7 +116,7 @@ export default function ResumeUpload({
           <button
             type="button"
             onClick={() => setCameraOpen(true)}
-            className="px-2.5 py-1 rounded-md font-medium transition-all flex items-center space-x-1.5 text-indigo-600 dark:text-indigo-300 hover:bg-white dark:hover:bg-zinc-800"
+            className="px-2.5 py-1 rounded-lg font-medium transition-all flex items-center space-x-1.5 text-sky-700 dark:text-cyan-300 hover:bg-white/80 dark:hover:bg-white/[0.1]"
           >
             <Camera className="w-3.5 h-3.5" />
             <span>Camera</span>

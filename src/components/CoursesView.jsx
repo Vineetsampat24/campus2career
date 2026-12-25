@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
   BookOpen,
-  Clock,
   ExternalLink,
   FolderGit2,
   ArrowRight,
   Code2,
   Award,
+  BadgeDollarSign,
 } from 'lucide-react';
 
 const DOMAIN_COURSES = [
@@ -14,8 +14,6 @@ const DOMAIN_COURSES = [
   {
     domain: 'Full-Stack MERN',
     title: 'React.js Modern Patterns & State',
-    level: 'Intermediate',
-    hours: 18,
     topics: ['Hooks & Custom Hooks', 'Context & Zustand', 'Performance Optimization', 'Component Architecture'],
     project: 'Build a multi-view career dashboard with optimistic updates and live search.',
     url: 'https://react.dev/learn',
@@ -28,12 +26,14 @@ const DOMAIN_COURSES = [
       { label: 'freeCodeCamp Front End Cert', url: 'https://www.freecodecamp.org/learn/front-end-development-libraries/' },
       { label: 'Infosys Springboard React', url: 'https://infyspringboard.onwingspan.com/' },
     ],
+    paidCertLinks: [
+      { label: 'Coursera • Meta Front-End Dev', url: 'https://www.coursera.org/professional-certificates/meta-front-end-developer' },
+      { label: 'Udemy • React Complete Guide', url: 'https://www.udemy.com/topic/react/' },
+    ],
   },
   {
     domain: 'Full-Stack MERN',
     title: 'Node.js, Express & MongoDB Backend',
-    level: 'Intermediate',
-    hours: 20,
     topics: ['REST APIs & JWT Auth', 'Mongoose Schemas & Indexes', 'Aggregation Pipelines', 'Middleware'],
     project: 'Create a secure file-upload & analytics backend with role-based access control.',
     url: 'https://expressjs.com/',
@@ -46,14 +46,16 @@ const DOMAIN_COURSES = [
       { label: 'MongoDB University Free', url: 'https://learn.mongodb.com/' },
       { label: 'freeCodeCamp Back End Cert', url: 'https://www.freecodecamp.org/learn/back-end-development-and-apis/' },
     ],
+    paidCertLinks: [
+      { label: 'Coursera • IBM Full-Stack JS', url: 'https://www.coursera.org/professional-certificates/ibm-full-stack-cloud-developer' },
+      { label: 'Udemy • Node & Express Bootcamp', url: 'https://www.udemy.com/topic/nodejs/' },
+    ],
   },
 
   // Python Full Stack
   {
     domain: 'Python Full Stack',
     title: 'Python, Django & FastAPI Full Stack',
-    level: 'Intermediate',
-    hours: 24,
     topics: ['Python OOP & AsyncIO', 'Django MVT & ORM', 'FastAPI Pydantic REST', 'PostgreSQL & React UI'],
     project: 'Build an end-to-end job tracker with Django/FastAPI REST endpoints and dynamic HTML/React UI.',
     url: 'https://docs.djangoproject.com/en/stable/',
@@ -67,14 +69,16 @@ const DOMAIN_COURSES = [
       { label: 'AICTE EduSkills Python Full Stack', url: 'https://internship.aicte-india.org/' },
       { label: 'Cisco Python Essentials', url: 'https://www.netacad.com/courses/python-essentials-1' },
     ],
+    paidCertLinks: [
+      { label: 'Coursera • Meta Back-End (Django)', url: 'https://www.coursera.org/professional-certificates/meta-back-end-developer' },
+      { label: 'Udemy • Python & Django Full Stack', url: 'https://www.udemy.com/topic/django/' },
+    ],
   },
 
   // PHP Full Stack
   {
     domain: 'PHP Full Stack',
     title: 'PHP 8, Laravel & MySQL Web Engineering',
-    level: 'Intermediate',
-    hours: 20,
     topics: ['Modern PHP 8 & Composer', 'Laravel MVC & Eloquent ORM', 'Blade Templates / Vue', 'MySQL Joins & Auth'],
     project: 'Build a multi-user portal with Laravel routing, PDO/Eloquent queries, and responsive Blade UI.',
     url: 'https://laravel.com/docs',
@@ -88,14 +92,16 @@ const DOMAIN_COURSES = [
       { label: 'Infosys Springboard Web Dev', url: 'https://infyspringboard.onwingspan.com/' },
       { label: 'Reliance Foundation Skilling', url: 'https://www.rfskillingacademy.com/' },
     ],
+    paidCertLinks: [
+      { label: 'Coursera • Web Apps in PHP (UMich)', url: 'https://www.coursera.org/specializations/web-applications' },
+      { label: 'Udemy • Laravel Mastery', url: 'https://www.udemy.com/topic/laravel/' },
+    ],
   },
 
   // Java Full Stack
   {
     domain: 'Java Full Stack',
     title: 'Java, Spring Boot & Microservices Stack',
-    level: 'Intermediate',
-    hours: 26,
     topics: ['Core Java & Collections', 'Spring Boot REST & JPA', 'Hibernate ORM', 'React / Angular Frontend'],
     project: 'Create a banking or inventory REST service in Spring Boot backed by PostgreSQL and React UI.',
     url: 'https://spring.io/guides',
@@ -109,14 +115,16 @@ const DOMAIN_COURSES = [
       { label: 'IIT Bombay Spoken Tutorial Java', url: 'https://spoken-tutorial.org/' },
       { label: 'Oracle Dev Gym Free', url: 'https://devgym.oracle.com/' },
     ],
+    paidCertLinks: [
+      { label: 'Coursera • Java FullStack (Board Infinity)', url: 'https://www.coursera.org/specializations/java-fullstack' },
+      { label: 'Oracle Certified Java SE Exam', url: 'https://education.oracle.com/java-se-17-developer/pexam_1Z0-829' },
+    ],
   },
 
   // Frontend & UI
   {
     domain: 'Frontend & UI',
     title: 'HTML5, CSS3, TypeScript & Tailwind Systems',
-    level: 'Beginner – Intermediate',
-    hours: 16,
     topics: ['Semantic HTML & Accessibility', 'Tailwind Responsive Grids', 'TypeScript Generics', 'Next.js'],
     project: 'Build a dual-theme accessible design system with typed frontend state.',
     url: 'https://tailwindcss.com/docs',
@@ -129,14 +137,16 @@ const DOMAIN_COURSES = [
       { label: 'freeCodeCamp Responsive Web Cert', url: 'https://www.freecodecamp.org/learn/2022/responsive-web-design/' },
       { label: 'Reliance Foundation Frontend', url: 'https://www.rfskillingacademy.com/' },
     ],
+    paidCertLinks: [
+      { label: 'Coursera • Google UX Design', url: 'https://www.coursera.org/professional-certificates/google-ux-design' },
+      { label: 'Udemy • TypeScript & Tailwind', url: 'https://www.udemy.com/topic/typescript/' },
+    ],
   },
 
   // AI & Data
   {
     domain: 'AI & Data',
     title: 'Machine Learning, SQL & Generative AI / RAG',
-    level: 'Intermediate – Advanced',
-    hours: 22,
     topics: ['Pandas & Scikit-learn', 'SQL Analytics', 'Embeddings & RAG', 'LLM Prompt Evaluation'],
     project: 'Build a grounded document Q&A assistant and analytical dashboard.',
     url: 'https://python.langchain.com/docs/introduction/',
@@ -150,14 +160,16 @@ const DOMAIN_COURSES = [
       { label: 'Infosys Springboard AI & Data', url: 'https://infyspringboard.onwingspan.com/' },
       { label: 'IBM SkillsBuild AI', url: 'https://skillsbuild.org/' },
     ],
+    paidCertLinks: [
+      { label: 'Coursera • DeepLearning.AI ML Spec.', url: 'https://www.coursera.org/specializations/machine-learning-introduction' },
+      { label: 'Coursera • Google Data Analytics', url: 'https://www.coursera.org/professional-certificates/google-data-analytics' },
+    ],
   },
 
   // Cloud, Networking & Cyber
   {
     domain: 'Cloud & Security',
     title: 'Docker, AWS Cloud, Networking & Cybersecurity',
-    level: 'Intermediate',
-    hours: 18,
     topics: ['Docker & Kubernetes', 'AWS IAM & S3', 'TCP/IP & DNS', 'OWASP & PKCE Security'],
     project: 'Containerize a multi-service web app and automate CI/CD security checks.',
     url: 'https://docs.docker.com/get-started/',
@@ -170,6 +182,10 @@ const DOMAIN_COURSES = [
       { label: 'Cisco Networking & Cyber Free', url: 'https://www.netacad.com/cybersecurity' },
       { label: 'AWS Skill Builder Free', url: 'https://skillbuilder.aws/' },
       { label: 'AICTE EduSkills Cloud / Cyber', url: 'https://internship.aicte-india.org/' },
+    ],
+    paidCertLinks: [
+      { label: 'AWS Certified Cloud Practitioner', url: 'https://aws.amazon.com/certification/certified-cloud-practitioner/' },
+      { label: 'Coursera • Google Cybersecurity', url: 'https://www.coursera.org/professional-certificates/google-cybersecurity' },
     ],
   },
 ];
@@ -198,10 +214,10 @@ export default function CoursesView({ onTakeAssessment }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-zinc-900 dark:text-white tracking-tight">
-            📚 Courses, Practice &amp; Free Certifications
+            Courses, Practice &amp; Certifications
           </h1>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-            Learn across MERN, Python, PHP &amp; Java Full Stack, AI, and Cloud with free practice arenas &amp; recognized certifications
+            Learn across MERN, Python, PHP &amp; Java Full Stack, AI, and Cloud with free practice arenas plus free &amp; paid verified certifications
           </p>
         </div>
 
@@ -244,10 +260,6 @@ export default function CoursesView({ onTakeAssessment }) {
               <div className="flex items-center justify-between">
                 <span className="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
                   {course.domain}
-                </span>
-                <span className="inline-flex items-center space-x-1 text-[11px] text-zinc-500">
-                  <Clock className="w-3 h-3" />
-                  <span>~{course.hours}h • {course.level}</span>
                 </span>
               </div>
 
@@ -299,7 +311,7 @@ export default function CoursesView({ onTakeAssessment }) {
               {/* Free Certifications */}
               <div className="space-y-1.5">
                 <div className="flex items-center space-x-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                  <Award className="w-3.5 h-3.5 text-amber-500" />
+                  <Award className="w-3.5 h-3.5 text-emerald-500" />
                   <span>Free Certificate Courses</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -309,7 +321,7 @@ export default function CoursesView({ onTakeAssessment }) {
                       href={c.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-[11px] font-medium text-amber-700 dark:text-amber-300 transition-colors"
+                      className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 transition-colors"
                     >
                       <span>{c.label}</span>
                       <ExternalLink className="w-2.5 h-2.5" />
@@ -317,6 +329,33 @@ export default function CoursesView({ onTakeAssessment }) {
                   ))}
                 </div>
               </div>
+
+              {/* Paid Verified Certifications */}
+              {course.paidCertLinks?.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center space-x-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                    <BadgeDollarSign className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Paid Verified Certificates</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {course.paidCertLinks.map((c) => (
+                      <a
+                        key={c.label}
+                        href={c.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-[11px] font-medium text-amber-700 dark:text-amber-300 transition-colors"
+                      >
+                        <span>{c.label}</span>
+                        <span className="text-[9px] font-bold uppercase px-1 py-0.2 rounded bg-amber-500/20">
+                          Paid
+                        </span>
+                        <ExternalLink className="w-2.5 h-2.5" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between">

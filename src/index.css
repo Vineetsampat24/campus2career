@@ -2,42 +2,141 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --c2c-bg: #f7f6f2;
+  --c2c-bg-elevated: rgba(255, 255, 255, 0.88);
+  --c2c-bg-subtle: rgba(241, 244, 249, 0.85);
+  --c2c-text: #0f172a;
+  --c2c-text-muted: #475569;
+  --c2c-border: rgba(15, 23, 42, 0.08);
+  --c2c-border-strong: rgba(15, 23, 42, 0.14);
+  --c2c-accent: #0284c7;
+  --c2c-accent-2: #2563eb;
+  --c2c-accent-3: #6366f1;
+  --c2c-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -18px rgba(15, 23, 42, 0.14), 0 24px 48px -32px rgba(2, 132, 199, 0.12);
+  --c2c-glass-sheen: rgba(255, 255, 255, 0.6);
+}
+
+.dark {
+  --c2c-bg: #05070d;
+  --c2c-bg-elevated: rgba(14, 18, 29, 0.78);
+  --c2c-bg-subtle: rgba(20, 26, 40, 0.56);
+  --c2c-text: #f1f5f9;
+  --c2c-text-muted: #94a3b8;
+  --c2c-border: rgba(255, 255, 255, 0.08);
+  --c2c-border-strong: rgba(56, 189, 248, 0.24);
+  --c2c-accent: #22d3ee;
+  --c2c-accent-2: #3b82f6;
+  --c2c-accent-3: #8b5cf6;
+  --c2c-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 20px 50px -24px rgba(0, 0, 0, 0.85);
+  --c2c-glass-sheen: rgba(255, 255, 255, 0.09);
+}
+
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   body {
-    @apply bg-[#f8fafc] dark:bg-[#09090b] text-slate-900 dark:text-zinc-100 font-sans antialiased transition-colors duration-200;
+    background-color: var(--c2c-bg);
+    color: var(--c2c-text);
+    @apply font-sans antialiased transition-colors duration-300;
+    background-image:
+      radial-gradient(ellipse 60% 45% at 10% 0%, rgba(2, 132, 199, 0.07) 0px, transparent 60%),
+      radial-gradient(ellipse 55% 40% at 92% 6%, rgba(99, 102, 241, 0.06) 0px, transparent 58%),
+      radial-gradient(ellipse 70% 45% at 50% 100%, rgba(14, 165, 233, 0.05) 0px, transparent 60%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-color: #05070d;
+    background-image:
+      radial-gradient(ellipse 58% 44% at 8% 0%, rgba(34, 211, 238, 0.09) 0px, transparent 58%),
+      radial-gradient(ellipse 54% 42% at 92% 4%, rgba(59, 130, 246, 0.11) 0px, transparent 56%),
+      radial-gradient(ellipse 60% 45% at 50% 100%, rgba(139, 92, 246, 0.08) 0px, transparent 60%);
+    background-attachment: fixed;
   }
 }
 
 .studio-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -14px rgba(15, 23, 42, 0.08);
+  background: var(--c2c-bg-elevated);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--c2c-border);
+  box-shadow:
+    inset 0 1px 0 var(--c2c-glass-sheen),
+    var(--c2c-shadow-card);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .dark .studio-card {
-  background: linear-gradient(180deg, rgba(20, 20, 25, 0.96) 0%, rgba(15, 15, 19, 0.98) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(155deg, rgba(17, 22, 36, 0.84) 0%, rgba(10, 13, 22, 0.90) 100%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 22px 52px -24px rgba(0, 0, 0, 0.85);
+}
+
+.glass-nav {
+  background: rgba(248, 247, 243, 0.82);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 24px -16px rgba(15, 23, 42, 0.14);
+}
+
+.dark .glass-nav {
+  background: rgba(7, 10, 18, 0.78);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 8px 32px -16px rgba(0, 0, 0, 0.85);
+}
+
+.service-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 48%,
+    transparent 76%
+  );
+  transform: translateX(-140%);
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.service-spotlight:hover::before {
+  transform: translateX(140%);
 }
 
 .studio-card-subtle {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background: var(--c2c-bg-subtle);
+  border: 1px solid var(--c2c-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .dark .studio-card-subtle {
-  background: rgba(24, 24, 27, 0.48);
+  background: rgba(16, 21, 34, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .bg-dot-grid {
-  background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
 
 .dark .bg-dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
 
 /* Minimal Scrollbars */
@@ -398,4 +497,293 @@
   background-clip: text;
   color: transparent;
   animation: gradientFlow 5.5s ease infinite;
+}
+
+@keyframes heroPanSlow {
+  0% {
+    transform: scale(1.06) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.14) translate3d(-1.8%, -1.2%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0%, 0%, 0);
+  }
+}
+
+.animate-hero-pan {
+  animation: heroPanSlow 26s ease-in-out infinite;
+}
+
+@keyframes sheenDiagonal {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+.animate-glass-sheen {
+  animation: sheenDiagonal 7.5s ease-in-out infinite;
+}
+
+@keyframes subtleLevitate {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-levitate {
+  animation: subtleLevitate 5.5s ease-in-out infinite;
+}
+
+/* Soft ambient hairline gradient for headers & section dividers */
+.hairline-gradient {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(2, 132, 199, 0.28) 25%,
+    rgba(99, 102, 241, 0.32) 50%,
+    rgba(2, 132, 199, 0.28) 75%,
+    transparent 100%
+  );
+}
+
+.dark .hairline-gradient {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(34, 211, 238, 0.32) 25%,
+    rgba(59, 130, 246, 0.36) 50%,
+    rgba(139, 92, 246, 0.32) 75%,
+    transparent 100%
+  );
+}
+
+/* Refined focus ring helper */
+.input-premium {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.input-premium:focus {
+  outline: none;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+}
+
+.dark .input-premium {
+  background: rgba(13, 18, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dark .input-premium:focus {
+  border-color: rgba(34, 211, 238, 0.65);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+}
+
+/* Subtle CTA glow button */
+.btn-primary-glow {
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 52%, #6366f1 100%);
+  box-shadow: 0 8px 24px -8px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-primary-glow:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px -8px rgba(34, 211, 238, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  filter: brightness(1.06);
+}
+
+/* ==========================================================================
+   Phase 2: Cinematic Motion, Glass Reflections & Interactive Polish
+   ========================================================================== */
+
+/* Subtle animated aurora mesh sheen layer */
+@keyframes meshShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.aurora-mesh {
+  background-size: 200% 200%;
+  animation: meshShift 22s ease-in-out infinite;
+}
+
+/* Modal graceful pop-in */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-pop {
+  animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* SVG neural/career network flow & pulse */
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 10;
+  animation: dashFlow 8s linear infinite;
+}
+
+@keyframes nodePulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.28);
+  }
+}
+
+.animate-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nodePulse 4.2s ease-in-out infinite;
+}
+
+/* Scroll indicator bounce */
+@keyframes scrollHint {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+.animate-scroll-hint {
+  animation: scrollHint 2.4s ease-in-out infinite;
+}
+
+/* Delicate elevated glass surface for featured cards & modals */
+.glass-elevated {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.82) 100%);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 20px 55px -28px rgba(15, 23, 42, 0.16),
+    0 6px 18px -10px rgba(2, 132, 199, 0.1);
+}
+
+.dark .glass-elevated {
+  background: linear-gradient(150deg, rgba(16, 22, 38, 0.84) 0%, rgba(8, 11, 20, 0.9) 100%);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 28px 70px -28px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(34, 211, 238, 0.04);
+}
+
+/* Magnetic tactile button hover */
+.btn-magnetic {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.2s ease;
+}
+
+.btn-magnetic:hover {
+  transform: translateY(-2px) scale(1.018);
+}
+
+.btn-magnetic:active {
+  transform: translateY(0px) scale(0.985);
+}
+
+/* Subtle interactive border reflection on glass cards */
+.studio-card:hover {
+  border-color: rgba(2, 132, 199, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 18px 42px -22px rgba(15, 23, 42, 0.16),
+    0 10px 24px -18px rgba(2, 132, 199, 0.16);
+}
+
+.dark .studio-card:hover {
+  border-color: rgba(34, 211, 238, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 26px 58px -26px rgba(0, 0, 0, 0.92),
+    0 0 28px -18px rgba(34, 211, 238, 0.22);
+}
+
+/* Keep Chrome/Edge autofill inputs matching dark & light glass themes */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8fafc;
+  -webkit-box-shadow: 0 0 0px 1000px rgba(15, 20, 34, 0.96) inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Visible keyboard focus ring for accessibility (mouse clicks unaffected) */
+:where(button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid rgba(2, 132, 199, 0.72);
+  outline-offset: 2px;
+}
+
+.dark :where(button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline-color: rgba(34, 211, 238, 0.78);
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora,
+  .animate-aurora-delayed,
+  .animate-ken-burns,
+  .animate-hero-pan,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-float-3d,
+  .animate-card-3d,
+  .animate-cube-3d,
+  .animate-ring-slow,
+  .animate-ring-reverse,
+  .animate-marquee,
+  .animate-shimmer,
+  .animate-glass-sheen,
+  .animate-levitate,
+  .animate-glow-pulse,
+  .brand-text-moving,
+  .brand-text-moving-hero,
+  .brand-text-aurora,
+  .aurora-mesh,
+  .animate-modal-pop,
+  .animate-dash-flow,
+  .animate-node-pulse,
+  .animate-scroll-hint {
+    animation: none !important;
+  }
+
+  .animate-fade-up {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
 }

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Save,
-  Printer,
   Download,
   Plus,
   Trash2,
@@ -17,6 +16,7 @@ import {
   Loader2,
   Camera,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   fetchResumeDrafts,
@@ -424,7 +424,7 @@ export default function ResumeBuilderView({
       const outName = (form.pdfName || 'resume').trim().replace(/\.pdf$/i, '') || 'resume';
       showNotice(`Downloaded ${outName}.pdf ✨`);
     } catch (err) {
-      showNotice(err.message || 'PDF download failed — try Print instead.');
+      showNotice(err.message || 'PDF download failed. Please try again.');
     }
   };
 
@@ -518,16 +518,6 @@ export default function ResumeBuilderView({
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download PDF</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => window.print()}
-            title="Print resume"
-            className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Print</span>
           </button>
         </div>
       </div>
@@ -658,6 +648,14 @@ export default function ResumeBuilderView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Form Editor */}
         <div className="lg:col-span-5 studio-card rounded-2xl p-5 space-y-5 max-h-[880px] overflow-y-auto">
+          {/* Privacy & Encryption Notice */}
+          <div className="flex items-start space-x-2.5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-800 dark:text-emerald-200 leading-relaxed">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
+            <span>
+              <strong>Encrypted &amp; Private:</strong> Your personal details and resume data are encrypted and isolated to your account—never exposed to anyone or used to train public AI models.
+            </span>
+          </div>
+
           {/* Resume Name, PDF Filename & Template Style */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -1478,63 +1476,74 @@ export default function ResumeBuilderView({
               </button>
             </div>
 
-            {(form.languages || []).map((lang, idx) => (
-              <div
-                key={idx}
-                className="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-2"
-              >
-                <input
-                  placeholder="Language (e.g. English)"
-                  value={lang.name}
-                  onChange={(e) => {
-                    const next = [...(form.languages || [])];
-                    next[idx] = { ...lang, name: e.target.value };
-                    setForm((p) => ({ ...p, languages: next }));
-                  }}
-                  className={`flex-1 min-w-[90px] ${inputClass}`}
-                />
-                <input
-                  placeholder="Level (e.g. Fluent)"
-                  value={lang.level}
-                  onChange={(e) => {
-                    const next = [...(form.languages || [])];
-                    next[idx] = { ...lang, level: e.target.value };
-                    setForm((p) => ({ ...p, languages: next }));
-                  }}
-                  className={`w-24 ${inputClass}`}
-                />
-                <div className="flex items-center space-x-1" title="Click dots to set proficiency">
-                  {[1, 2, 3, 4, 5].map((dot) => (
-                    <button
-                      key={dot}
-                      type="button"
-                      onClick={() => {
-                        const next = [...(form.languages || [])];
-                        next[idx] = { ...lang, score: dot };
-                        setForm((p) => ({ ...p, languages: next }));
-                      }}
-                      className={`w-3 h-3 rounded-full transition-colors ${
-                        dot <= (lang.score || 3)
-                          ? 'bg-sky-500'
-                          : 'bg-zinc-300 dark:bg-zinc-700'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setForm((p) => ({
-                      ...p,
-                      languages: (p.languages || []).filter((_, i) => i !== idx),
-                    }))
-                  }
-                  className="text-zinc-400 hover:text-rose-500 p-1"
+            {(form.languages || []).map((lang, idx) => {
+              const levelToScore = { Basic: 2, Intermediate: 3, Fluent: 5 };
+              const normalizedLevel =
+                lang.level === 'Basic' || lang.level === 'Intermediate' || lang.level === 'Fluent'
+                  ? lang.level
+                  : 'Intermediate';
+              const activeDots = levelToScore[normalizedLevel] ?? lang.score ?? 3;
+
+              return (
+                <div
+                  key={idx}
+                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-2"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
+                  <input
+                    placeholder="Language (e.g. English)"
+                    value={lang.name}
+                    onChange={(e) => {
+                      const next = [...(form.languages || [])];
+                      next[idx] = { ...lang, name: e.target.value };
+                      setForm((p) => ({ ...p, languages: next }));
+                    }}
+                    className={`flex-1 min-w-[90px] ${inputClass}`}
+                  />
+                  <select
+                    value={normalizedLevel}
+                    onChange={(e) => {
+                      const nextLevel = e.target.value;
+                      const nextScore = levelToScore[nextLevel] || 3;
+                      const next = [...(form.languages || [])];
+                      next[idx] = { ...lang, level: nextLevel, score: nextScore };
+                      setForm((p) => ({ ...p, languages: next }));
+                    }}
+                    className={`w-32 ${inputClass}`}
+                  >
+                    <option value="Basic">Basic</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Fluent">Fluent</option>
+                  </select>
+                  <div
+                    className="flex items-center space-x-1"
+                    title={`${normalizedLevel} proficiency (${activeDots}/5)`}
+                  >
+                    {[1, 2, 3, 4, 5].map((dot) => (
+                      <span
+                        key={dot}
+                        className={`w-3 h-3 rounded-full transition-colors ${
+                          dot <= activeDots
+                            ? 'bg-sky-500'
+                            : 'bg-zinc-300 dark:bg-zinc-700'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((p) => ({
+                        ...p,
+                        languages: (p.languages || []).filter((_, i) => i !== idx),
+                      }))
+                    }
+                    className="text-zinc-400 hover:text-rose-500 p-1"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })}
           </div>
 
           {/* Additional Information / Custom Section */}

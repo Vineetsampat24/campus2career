@@ -409,3 +409,11 @@ export async function sendChatMessage({ message, history = [] }) {
     body: JSON.stringify({ message, history }),
   });
 }
+
+// Contact & User Feedback (saved to MongoDB Atlas)
+export async function submitFeedback({ name, email, topic, message }) {
+  return apiRequest('/feedback', {
+    method: 'POST',
+    body: JSON.stringify({ name, email, topic, message }),
+  });
+}

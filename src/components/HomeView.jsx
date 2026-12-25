@@ -42,12 +42,21 @@ export default function HomeView({ userName, onExplore, onOpenService, latestSca
 
   return (
     <div className="space-y-10 animate-fade-in">
-      {/* Spacious Animated Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl border border-zinc-200 dark:border-zinc-800/80 bg-gradient-to-br from-slate-900 via-[#17132f] to-[#0b1324] text-white p-8 sm:p-12 lg:p-16 shadow-2xl">
-        {/* Animated Orbs & Subtle Grid */}
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-indigo-500/25 rounded-full blur-3xl animate-pulse pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-amber-500/15 rounded-full blur-3xl animate-pulse pointer-events-none" />
-        <div className="absolute inset-0 bg-dot-grid opacity-30 pointer-events-none" />
+      {/* Spacious Classy Blurred-Backdrop Hero Section */}
+      <section className="relative overflow-hidden rounded-3xl border border-zinc-200 dark:border-zinc-800/80 bg-[#0b1020] text-white p-8 sm:p-12 lg:p-16 shadow-2xl">
+        {/* Blurred Atmospheric Backdrop Image */}
+        <img
+          src="/images/auth-hero.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover blur-[5px] opacity-35 animate-hero-pan pointer-events-none select-none"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#060a17]/88 via-[#151230]/78 to-[#071226]/90 pointer-events-none" />
+        {/* Continuous Aurora Drift + Orbital Ring */}
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-indigo-500/25 rounded-full blur-3xl animate-aurora pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-cyan-500/20 rounded-full blur-3xl animate-aurora-delayed pointer-events-none" />
+        <div className="absolute -right-20 -bottom-20 w-72 h-72 rounded-full border border-indigo-400/20 border-dashed animate-ring-slow pointer-events-none" />
+        <div className="absolute inset-0 bg-dot-grid opacity-25 pointer-events-none" />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">

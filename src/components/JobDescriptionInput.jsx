@@ -97,12 +97,12 @@ export default function JobDescriptionInput({
                 setShowSuggestions(true);
               }}
               placeholder="e.g. Python Full Stack Developer, PHP Full Stack, MERN, Java..."
-              className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+              className="w-full input-premium rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
             />
           </div>
 
           {showSuggestions && roleSuggestions.length > 0 && (
-            <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-[#141418] border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-2xl p-1.5 z-30 max-h-52 overflow-y-auto">
+            <div className="absolute left-0 right-0 mt-1.5 bg-white/95 dark:bg-[#0d1220]/95 backdrop-blur-xl border border-slate-200 dark:border-white/[0.12] rounded-2xl shadow-2xl p-1.5 z-30 max-h-52 overflow-y-auto animate-modal-pop">
               {roleSuggestions.map((r) => (
                 <button
                   key={r.slug}

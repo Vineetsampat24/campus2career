@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Users,
   CheckCircle2,
@@ -9,6 +9,9 @@ import {
   Award,
   BookOpen,
   Shuffle,
+  ChevronDown,
+  Search,
+  Layers,
 } from 'lucide-react';
 import { SOFT_SKILL_CATEGORIES } from '../data/softSkillsBank';
 import { fetchAssessments, saveAssessmentResult } from '../services/api';
@@ -24,6 +27,8 @@ function shuffleArray(arr) {
 
 export default function SoftSkillsView() {
   const [selectedId, setSelectedId] = useState(SOFT_SKILL_CATEGORIES[0].id);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [topicSearch, setTopicSearch] = useState('');
   const [sessionLength, setSessionLength] = useState(10); // 10 | 20 | 40
   const [seedKey, setSeedKey] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -31,10 +36,20 @@ export default function SoftSkillsView() {
   const [submitted, setSubmitted] = useState(false);
   const [history, setHistory] = useState([]);
 
+  const dropdownRef = useRef(null);
+
   const currentTopic = useMemo(
     () => SOFT_SKILL_CATEGORIES.find((c) => c.id === selectedId) || SOFT_SKILL_CATEGORIES[0],
     [selectedId]
   );
+
+  const filteredCategories = useMemo(() => {
+    const q = topicSearch.trim().toLowerCase();
+    if (!q) return SOFT_SKILL_CATEGORIES;
+    return SOFT_SKILL_CATEGORIES.filter(
+      (c) => c.id.toLowerCase().includes(q) || (c.group || '').toLowerCase().includes(q)
+    );
+  }, [topicSearch]);
 
   const sessionQuestions = useMemo(() => {
     const pool = seedKey === 0 ? currentTopic.questions : shuffleArray(currentTopic.questions);
@@ -44,7 +59,7 @@ export default function SoftSkillsView() {
   const loadHistory = async () => {
     try {
       const res = await fetchAssessments();
-      setHistory((res.assessments || []).filter((a) => a.type === 'soft-skill'));
+      setHistory((res.assessments || []).filter((a) => a.type === 'soft-skill').slice(0, 6));
     } catch {
       // Ignore if offline
     }
@@ -54,12 +69,23 @@ export default function SoftSkillsView() {
     loadHistory();
   }, []);
 
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
   const resetSession = (newTopicId = selectedId, newLength = sessionLength, shuffle = false) => {
     setSelectedId(newTopicId);
     setSessionLength(newLength);
     setCurrentIndex(0);
     setAnswers({});
     setSubmitted(false);
+    setDropdownOpen(false);
     if (shuffle) setSeedKey((k) => k + 1);
   };
 
@@ -113,10 +139,10 @@ export default function SoftSkillsView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-            🧠 Aptitude, Grammar & Soft Skills
+            Aptitude, Grammar &amp; Soft Skills
           </h1>
           <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-            40+ questions per category across Logical Reasoning, Grammar, Quantitative Aptitude &amp; 7 Workplace Pillars
+            Practice across Logical Reasoning, Grammar, Quantitative Aptitude &amp; Workplace Behavioral Pillars
           </p>
         </div>
 
@@ -155,48 +181,102 @@ export default function SoftSkillsView() {
         </div>
       </div>
 
-      {/* Organized 3-Column Layout: Topics | Active Question Workspace | Coaching & Map */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left Topic Selector Sidebar */}
-        <div className="lg:col-span-3 studio-card rounded-2xl p-3 space-y-3">
-          {['Aptitude & Verbal', 'Workplace & Behavioral'].map((groupName) => (
-            <div key={groupName} className="space-y-1">
-              <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                {groupName}
+      {/* Searchable Category Dropdown (matching Course Assessment layout) */}
+      <div className="studio-card rounded-2xl p-4 sm:p-5 relative z-20" ref={dropdownRef}>
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
+          Select Skill Category ({SOFT_SKILL_CATEGORIES.length} Categories Available)
+        </label>
+        <button
+          type="button"
+          onClick={() => setDropdownOpen((o) => !o)}
+          className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 hover:border-indigo-500/60 text-left transition-colors"
+        >
+          <div className="flex items-center space-x-3 min-w-0">
+            <Layers className="w-4 h-4 text-indigo-500 flex-shrink-0" />
+            <div className="min-w-0">
+              <span className="text-sm font-bold text-zinc-900 dark:text-white block truncate">
+                {currentTopic.id}
+              </span>
+              <span className="text-[11px] text-zinc-500 block truncate">
+                {currentTopic.group} • {currentTopic.questions.length} practice questions
+              </span>
+            </div>
+          </div>
+          <ChevronDown
+            className={`w-4 h-4 text-zinc-400 flex-shrink-0 ml-2 transition-transform ${
+              dropdownOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {dropdownOpen && (
+          <div className="absolute left-4 right-4 mt-2 bg-white dark:bg-[#14141a] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden z-30">
+            <div className="p-2.5 border-b border-zinc-200 dark:border-zinc-800">
+              <div className="relative">
+                <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={topicSearch}
+                  onChange={(e) => setTopicSearch(e.target.value)}
+                  placeholder="Search category (e.g. Grammar, Logical, Leadership, Teamwork)..."
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-indigo-500"
+                />
               </div>
-              {SOFT_SKILL_CATEGORIES.filter((c) => c.group === groupName).map((cat) => {
-                const active = cat.id === selectedId;
+            </div>
+
+            <div className="max-h-72 overflow-y-auto p-1.5 space-y-2">
+              {['Aptitude & Verbal', 'Workplace & Behavioral'].map((groupName) => {
+                const items = filteredCategories.filter((c) => c.group === groupName);
+                if (items.length === 0) return null;
                 return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => resetSession(cat.id, sessionLength, false)}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-all flex items-center justify-between ${
-                      active
-                        ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold shadow-sm'
-                        : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900'
-                    }`}
-                  >
-                    <span className="truncate pr-2">{cat.id}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded flex-shrink-0 ${
-                        active
-                          ? 'bg-white/20 text-white'
-                          : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
-                      }`}
-                    >
-                      {cat.questions.length}
-                    </span>
-                  </button>
+                  <div key={groupName} className="space-y-0.5">
+                    <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                      {groupName}
+                    </div>
+                    {items.map((cat) => {
+                      const active = cat.id === selectedId;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => resetSession(cat.id, sessionLength, false)}
+                          className={`w-full text-left px-3 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition-colors ${
+                            active
+                              ? 'bg-indigo-600 text-white font-semibold'
+                              : 'text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/80'
+                          }`}
+                        >
+                          <span className="truncate">{cat.id}</span>
+                          <span
+                            className={`text-[10px] px-2 py-0.5 rounded flex-shrink-0 ${
+                              active
+                                ? 'bg-white/20 text-white'
+                                : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'
+                            }`}
+                          >
+                            {cat.questions.length} Qs
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 );
               })}
+              {filteredCategories.length === 0 && (
+                <div className="p-4 text-center text-xs text-zinc-500">
+                  No matching category found.
+                </div>
+              )}
             </div>
-          ))}
-        </div>
+          </div>
+        )}
+      </div>
 
-        {/* Center Active Scenario Card */}
-        <div className="lg:col-span-6 studio-card rounded-2xl p-6 space-y-5">
-          {/* Score Summary Banner if finished */}
+      {/* Main 2-Column Workspace (matching Course Assessment) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Active Scenario Card */}
+        <div className="lg:col-span-8 studio-card rounded-2xl p-6 space-y-5">
           {submitted && scoreSummary && (
             <div className="p-5 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
@@ -290,7 +370,7 @@ export default function SoftSkillsView() {
             </div>
           )}
 
-          {/* Question Navigation Controls */}
+          {/* Navigation Controls */}
           <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
             <button
               type="button"
@@ -321,16 +401,15 @@ export default function SoftSkillsView() {
                   className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-semibold shadow-sm"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Complete & Save Score</span>
+                  <span>Complete &amp; Save Score</span>
                 </button>
               )
             )}
           </div>
         </div>
 
-        {/* Right Column: Question Map + Key Guidelines + History */}
-        <div className="lg:col-span-3 space-y-4">
-          {/* Compact Question Grid */}
+        {/* Right Column: Question Map + Guidelines + Last 6 History */}
+        <div className="lg:col-span-4 space-y-4">
           <div className="studio-card rounded-2xl p-4 space-y-3">
             <div className="text-xs font-bold text-zinc-900 dark:text-white flex items-center justify-between">
               <span>Question Navigator</span>
@@ -338,7 +417,7 @@ export default function SoftSkillsView() {
                 {answeredCount}/{sessionQuestions.length}
               </span>
             </div>
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-6 gap-1.5 max-h-60 overflow-y-auto pr-1">
               {sessionQuestions.map((q, idx) => {
                 const ans = answers[idx];
                 const isCurrent = idx === currentIndex;
@@ -367,7 +446,6 @@ export default function SoftSkillsView() {
             </div>
           </div>
 
-          {/* Pillar Guidelines */}
           <div className="studio-card rounded-2xl p-4 space-y-2.5">
             <div className="flex items-center space-x-2 text-xs font-bold text-zinc-900 dark:text-white">
               <BookOpen className="w-3.5 h-3.5 text-amber-500" />
@@ -383,15 +461,17 @@ export default function SoftSkillsView() {
             ))}
           </div>
 
-          {/* Recent Soft-Skill Scores */}
           {history.length > 0 && (
             <div className="studio-card rounded-2xl p-4 space-y-2.5">
-              <div className="flex items-center space-x-2 text-xs font-bold text-zinc-900 dark:text-white">
-                <Users className="w-3.5 h-3.5 text-indigo-500" />
-                <span>Recent Practice</span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2 text-xs font-bold text-zinc-900 dark:text-white">
+                  <Users className="w-3.5 h-3.5 text-indigo-500" />
+                  <span>Recent Practice</span>
+                </div>
+                <span className="text-[10px] text-zinc-500">Last 6</span>
               </div>
               <div className="space-y-1.5">
-                {history.slice(0, 4).map((h) => (
+                {history.slice(0, 6).map((h) => (
                   <div
                     key={h._id || h.id}
                     className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800"

@@ -70,9 +70,9 @@ const CORE_SERVICES = [
 const FEATURED_DSA = {
   id: 'dsa',
   title: 'DSA Practice Sheet',
-  subtitle: '150 Number-Wise Problems',
+  subtitle: '150 Free Problems • Company Tags',
   description:
-    'Master 150 curated LeetCode interview problems organized by pattern and number with direct problem links, auto YouTube solution search, difficulty tracking & personal notes.',
+    'Master 150 free curated LeetCode interview problems organized by pattern with product & service-based company tags, YouTube solution search, built-in timer, notes, and progress tracking.',
   icon: Code2,
   color: 'text-teal-600 dark:text-teal-400 bg-teal-500/10 border-teal-500/20',
 };
@@ -83,9 +83,6 @@ export default function ServicesView({ onOpenService }) {
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="text-center max-w-2xl mx-auto py-2">
-        <span className="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 mb-3">
-          ✨ Career Guidance Suite
-        </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
           Our Services
         </h1>
@@ -102,7 +99,7 @@ export default function ServicesView({ onOpenService }) {
               key={item.id}
               type="button"
               onClick={() => onOpenService(item.id)}
-              className="studio-card rounded-2xl p-6 text-left hover:border-indigo-400 dark:hover:border-indigo-500/40 hover:-translate-y-1 transition-all group flex flex-col justify-between"
+              className="relative overflow-hidden studio-card service-spotlight rounded-2xl p-6 text-left hover:border-sky-400/60 dark:hover:border-cyan-400/40 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-20px_rgba(34,211,238,0.22)] transition-all duration-300 group flex flex-col justify-between"
             >
               <div>
                 <div
@@ -133,7 +130,7 @@ export default function ServicesView({ onOpenService }) {
         <button
           type="button"
           onClick={() => onOpenService(FEATURED_DSA.id)}
-          className="sm:col-span-2 lg:col-span-3 studio-card rounded-2xl p-6 text-left hover:border-teal-400 dark:hover:border-teal-500/45 hover:-translate-y-1 transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="relative overflow-hidden sm:col-span-2 lg:col-span-3 studio-card service-spotlight rounded-2xl p-6 text-left hover:border-teal-400/70 dark:hover:border-teal-400/45 hover:-translate-y-1 hover:shadow-[0_20px_48px_-22px_rgba(20,184,166,0.24)] transition-all duration-300 group flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div className="flex items-start space-x-4">
             <div
